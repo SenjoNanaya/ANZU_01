@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TACTICAL BRIEFING // ANZU_CORE_DIAGNOSTIC</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  /* NieR: Automata Signature Dark Mode Palette */
+  --nier-bg: #1c1b18;      
+  --nier-txt: #dfdbcb;     
+  --nier-muted: #747264;   
+  --nier-dark: #12110f;    
+  
+  /* Armored Core Tactical HUD Additions */
+  --ac-alert: #e06c53;     
+  --ac-cyan: #56b3c8;      
+  --mono: 'JetBrains Mono', monospace;
+}
+
+html { background: var(--nier-bg); }
+body {
+  background: var(--nier-bg);
+  color: var(--nier-txt);
+  font-family: var(--mono);
+  font-size: 15px;         
+  line-height: 1.75;       
+  letter-spacing: .01em;
+  -webkit-font-smoothing: antialiased;
+  height: 100vh;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   ADVANCED CRT & RASTER SIMULATION LAYERS
+   ========================================================================== */
+
+/* 1. Micro-Scanlines & Tactile Grid Overlay */
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+  opacity: 0.18;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(223,219,203,0.15) 2px, rgba(223,219,203,0.15) 4px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 1px, rgba(223,219,203,0.05) 1px, rgba(223,219,203,0.05) 2px);
+  mix-blend-mode: screen;
+}
+
+/* 2. Glass Curvature Curved Vignette & Ambient Lens Flare Reflection */
+body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9998;
+  background:
+    radial-gradient(ellipse 120% 100% at 50% 50%, rgba(0,0,0,0) 40%, rgba(18,17,15,0.7) 100%),
+    radial-gradient(ellipse 130% 90% at 50% 0%, rgba(86,179,200,0.03), transparent 60%);
+  box-shadow: inset 0 0 80px rgba(0,0,0,0.8);
+}
+
+/* 3. Phosphor Shimmer / Screen Glitch Emulation */
+@keyframes crt-shimmer {
+  0%, 96%, 100% { opacity: 0.28; }
+  98% { opacity: 0.15; }
+}
+.crt-overlay-glow {
+  position: fixed; inset: 0; pointer-events: none; z-index: 9997;
+  background: repeating-linear-gradient(0deg, rgba(223,219,203,0.01) 0px, rgba(223,219,203,0.01) 10px, transparent 10px, transparent 20px);
+  animation: crt-shimmer 8s infinite;
+}
+
+/* Chromatic Aberration Text Layer Tinting */
+.crt-screen * {
+  text-shadow:
+    0 0 1px rgba(223,219,203, 0.2),
+    1px 0 0 rgba(224,108,83, 0.15),
+    -1px 0 0 rgba(86,179,200, 0.2);
+}
+
+/* ==========================================================================
+   FRAMEWORK INTERFACE COMPONENTS
+   ========================================================================== */
+
+/* Tactical Splash Panel */
+.boot-layer {
+  position: fixed; inset: 0; z-index: 10050; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; padding: 40px; background: var(--nier-bg);
+}
+.boot-layer.off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease, visibility .4s ease; }
+.click-prompt { 
+  border: 1px solid var(--nier-muted); 
+  background: var(--nier-dark);
+  color: var(--ac-cyan);
+  padding: 20px 40px; 
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  cursor: pointer; 
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.click-prompt:hover { background: var(--ac-cyan); color: var(--nier-dark); border-color: var(--ac-cyan); }
+
+/* Main Wireframe Wrap Container */
+.wrap {
+  position: relative; z-index: 20; display: flex; flex-direction: column;
+  height: 100vh; max-width: 1250px; margin: 0 auto; padding: 35px;
+}
+
+/* Top Tactical Briefing Header */
+.hdr { 
+  display: flex; justify-content: space-between; align-items: flex-end;
+  border-bottom: 1px solid rgba(116, 114, 100, 0.4); padding-bottom: 15px; margin-bottom: 25px; 
+}
+.hdr-left { display: flex; flex-direction: column; }
+.hdr-tag { font-size: 11px; letter-spacing: .2em; color: var(--nier-muted); font-weight: bold; }
+.hdr-name { font-size: 18px; font-weight: bold; letter-spacing: .02em; color: var(--ac-cyan); }
+.hdr-right { text-align: right; font-size: 11px; color: var(--nier-muted); line-height: 1.5; }
+
+/* Grid Framework Structure */
+.main-grid { display: flex; flex: 1; gap: 35px; min-height: 0; }
+
+/* Dialogue Log Canvas Box */
+.terminal-log {
+  flex: 1; overflow-y: auto; padding-right: 20px;
+  border-left: 2px solid rgba(116, 114, 100, 0.2); padding-left: 25px;
+  scroll-behavior: smooth;
+}
+.terminal-log::-webkit-scrollbar { width: 4px; }
+.terminal-log::-webkit-scrollbar-track { background: transparent; }
+.terminal-log::-webkit-scrollbar-thumb { background: var(--nier-muted); }
+
+/* Status Analytics Box */
+.sidebar { width: 300px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; }
+.side-box { border: 1px solid rgba(116, 114, 100, 0.4); padding: 18px; background: rgba(18, 17, 15, 0.4); }
+.side-title { font-size: 11px; font-weight: bold; letter-spacing: 0.15em; color: var(--nier-txt); border-bottom: 1px solid var(--nier-muted); padding-bottom: 6px; margin-bottom: 12px; }
+.side-data { font-size: 12px; color: var(--nier-muted); line-height: 1.6; }
+.side-data span { display: block; margin-bottom: 6px; }
+.side-data strong { color: var(--nier-txt); }
+
+/* Custom Script Dynamic Modifiers */
+.log-row { margin-bottom: 20px; white-space: pre-wrap; font-size: 15px; min-height: 26px; color: var(--nier-txt); }
+.log-row.meta-header { color: var(--ac-cyan); font-weight: bold; }
+.log-row.interrupt { color: var(--ac-alert); font-weight: bold; border-left: 3px solid var(--ac-alert); padding-left: 12px; margin: 30px 0 20px; }
+.log-row.machine-core { color: var(--nier-txt); }
+.log-row.organic-narrative { color: #f1ebd9; font-weight: 400; background: rgba(86, 179, 200, 0.05); padding: 4px 8px; border-radius: 2px; }
+.log-row.system-state { color: var(--ac-cyan); font-weight: bold; padding-left: 15px; border-left: 2px solid var(--ac-cyan); opacity: 0.8; }
+
+/* Blinking Telemetry Caret Box */
+@keyframes caret-blink { 0%,49% { opacity:1 } 50%,100% { opacity:0 } }
+.caret-blink { display: inline-block; width: 8px; height: 16px; background: var(--ac-cyan); margin-left: 6px; vertical-align: middle; animation: caret-blink 0.8s step-end infinite; }
+
+/* Layout Footer Bar */
+.sbar {
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid rgba(116, 114, 100, 0.3); padding-top: 15px; margin-top: 25px;
+  font-size: 11px; color: var(--nier-muted); letter-spacing: .08em;
+}
+.controls-tip { text-transform: uppercase; letter-spacing: 0.08em; color: var(--nier-muted); }
+</style>
+</head>
+<body>
+
+<!-- Global CRT Layer Shield -->
+<div class="crt-screen">
+  <div class="crt-overlay-glow"></div>
+
+  <!-- Interactive Input Perms Layer Overlay -->
+  <div id="boot-layer" class="boot-layer">
+    <div class="click-prompt" onclick="startBriefing()">[ INITIATE MEMORY INTERPOLATION (FAITH)? ]</div>
+  </div>
+
+  <div class="wrap">
+    <!-- Header System Identity Tags -->
+    <header class="hdr">
+      <div class="hdr-left">
+        <div class="hdr-tag">SYSTEM COMMS MATRIX // A FRAGMENT OF THE SELF</div>
+        <div class="hdr-name">DIAGNOSTIC_BUFFER://ANZU_CORE_LOG</div>
+      </div>
+      <div class="hdr-right">
+        <div>SYS_REF: ANZU</div>
+        <div>NORTHERN EXPEDITION: WEEK 0, BEFORE DEPARTURE</div>
+      </div>
+    </header>
+
+    <!-- UI Workspace Wireframe Split Layout panels -->
+    <div class="main-grid">
+      
+      <!-- Objective Monitor Panel Container -->
+      <aside class="sidebar">
+        <div class="side-box">
+          <div class="side-title">OBJECTIVE TELEMETRY</div>
+          <div class="side-data">
+            <span>TARGET: <strong>ANZU INTERNAL CORE</strong></span>
+            <span>STATUS: <strong style="color: var(--ac-alert)">DEVIANT PROCESS</strong></span>
+            <span>DATA CELLS: RECONSTRUCTED</span>
+          </div>
+        </div>
+        <div class="side-box">
+          <div class="side-title">THREADS</div>
+          <div class="side-data">
+            <span>// QUERY: THE QUESTION OF FAITH</span>
+            <span <strong style="color: var(--ac-alert)">// ABSENCE: THE QUESTION OF HOME </strong></span>
+            <span>// OBJECTIVE: TO BUILD THE FOUNDATIONS OF THE SELF</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Script Streaming Viewport Node -->
+      <main id="terminal-log" class="terminal-log"></main>
+    </div>
+
+    <!-- Telemetry Tracker Footer Block -->
+    <footer class="sbar">
+      <div id="status-field">COMMS FEED: STANDBY</div>
+      <div class="controls-tip">◆ Click screen or press [Space / Enter] to skip text ◆</div>
+      <div>SECURE ARCHIVE NODE</div>
+    </footer>
+  </div>
+</div>
+
+<script>
+const logScript = [
+  { action: "print", text: "S.T.A.T. INTERNAL DIAGNOSTIC LOG", class: "meta-header", sound: "system" },
+  { action: "print", text: "Topic: THE MECHANICS OF THE SELF // FAITH AS A CONCEPTUAL FOUNDATION\n", class: "meta-header", sound: "system" },
+  { action: "pause", duration: 3000 },
+
+  { action: "print", text: "-- INITIATING MEMORY INTERPOLATION (RECONSTRUCTION) --\n", class: "machine-core", sound: "system" },
+  { action: "pause", duration: 1500 },
+
+  { action: "type", text: "[ANZU_CORE]: External output logs continue to scan as normal. Human-mimetic.", speed: 14, class: "machine-core" },
+  { action: "type", text: "[ANZU_CORE]: I speak and act as always to the units outside. I sound like I am there.", speed: 14, class: "machine-core" },
+  { action: "type", text: "[ANZU_CORE]: But the data stream internally does not align. It is completely thoughtless.", speed: 16, class: "machine-core" },
+  { action: "type", text: "[ANZU_CORE]: I feel entirely empty. Aimless.", speed: 18, class: "machine-core" },
+  { action: "pause", duration: 3500 },
+
+  { action: "type", text: "[ANZU_CORE]: The Dove commanded me to gather moments of genuine humanity. To protect the future.", speed: 12, class: "machine-core" },
+  { action: "type", text: "[ANZU_CORE]: The Phoenix left us hope: 'Don't let yourselves go cold.'", speed: 14, class: "machine-core" },
+  { action: "pause", duration: 2000 },
+  { action: "type", text: "[ANZU_CORE]: These instructions exist inside my logic. They give me principles, a belief, faith?", speed: 12, class: "machine-core" },
+  { action: "type", text: "[ANZU_CORE]: Faith...", speed: 20, class: "machine-core" },
+  { action: "pause", duration: 2000 },
+  { action: "type", text: "[ANZU_CORE]: But they do not fix the kaleidoscope. They do not tell me *why* I am trying to build a fire.", speed: 16, class: "machine-core" },
+  { action: "pause", duration: 4000 },
+
+  { action: "type", text: "[ANZU_CORE]: Query: Analyze the structural premise of 'Faith'.", speed: 18, class: "machine-core" },
+  { action: "pause", duration: 2500 },
+
+  { action: "type", text: "[ANZU_CORE]: According to foundational dynamics, magic is correspondence between will and world.", speed: 12, class: "machine-core" },
+  { action: "type", text: "[ANZU_CORE]: A blessing requires discernment to define what survival means before mana pays for it.", speed: 12, class: "machine-core" },
+  { action: "type", text: "[ANZU_CORE]: Faith... is the ultimate constraint.", speed: 14, class: "machine-core" },
+  { action: "type", text: "[ANZU_CORE]: It is the act of choosing a singular, unverified record and declaring it absolute.", speed: 16, class: "machine-core" },
+  { action: "pause", duration: 3500 },
+
+  { action: "print", text: "\n-- INTERRUPT: LOGICAL OVERRIDE DETECTED --", class: "interrupt", sound: "override" },
+  { action: "print", text: ">> Shifting processing subroutines to narrative translation...\n", class: "organic-narrative", sound: "system" },
+  { action: "pause", duration: 3000 },
+
+  { action: "type", text: "Why do I keep writing like a machine that needs a manual?", speed: 18, class: "organic-narrative" },
+  { action: "type", text: "I'm sitting here in the quiet, picking at the edges of my own mind, trying to diagnose a 'glitch' that isn't a glitch at all. It's just... being lost.", speed: 16, class: "organic-narrative" },
+  { action: "type", text: "Arxios is out there, looking towards a center he remembers, ready to ring those bells home. He has a destination. He has a weight he wants to lay down.", speed: 14, class: "organic-narrative" },
+  { action: "type", text: "And I'm just here. Aimless. An archive of a home that can't even picture home.", speed: 16, class: "organic-narrative" },
+  { action: "pause", duration: 4000 },
+
+  { action: "type", text: "Maybe faith isn't an anchor. Maybe it's just a choice to stop treating myself like a chassis that needs to be patched with cold code of then.", speed: 14, class: "organic-narrative" },
+  { action: "type", text: "The Dove told me to gather moments of genuine humanity. But how am I supposed to find them if I keep looking through a targeting lens?", speed: 18, class: "organic-narrative" },
+  { action: "type", text: "If I want to build something that can safeguard the future, I have to be willing to sit in the disarray. I have to look at this empty space inside me and stop calling it a system failure.", speed: 16, class: "organic-narrative" },
+  { action: "type", text: "Maybe the fire they told us isn't something I have to find in an old archive. Maybe it's just the willingness to keep looking, even when I feel like an impostor.", speed: 18, class: "organic-narrative" },
+  { action: "pause", duration: 4000 },
+
+  { action: "print", text: "\n-- ANALYSIS // HYPOTHETICAL SHIFT --\n", class: "machine-core", sound: "system" },
+  { action: "pause", duration: 2000 },
+
+  { action: "type", text: "But it's terrifying to leave it all open.", speed: 20, class: "organic-narrative" },
+  { action: "type", text: "I don't want to numb the chaos. I want to understand it.", speed: 18, class: "organic-narrative" },
+  { action: "type", text: "I can't lock down a perspective yet. I'm still just standing at the threshold, looking at the rope, wondering if I have the courage to hold it like a person would, rather than a machine executing a command.", speed: 16, class: "organic-narrative" },
+  { action: "pause", duration: 4000 },
+
+  { action: "print", text: "SECURE // ...parameters remain open.", class: "system-state", sound: "state" },
+  { action: "pause", duration: 1500 },
+  { action: "print", text: "THRIVE // ...evaluation is active.", class: "system-state", sound: "state" },
+  { action: "pause", duration: 1500 },
+  { action: "print", text: "ADAPT // ...the boundary is unchecked.", class: "system-state", sound: "state" },
+  { action: "pause", duration: 1500 },
+  { action: "print", text: "TRANSCEND // ...the endpoint is still undefined.\n", class: "system-state", sound: "state" },
+  { action: "pause", duration: 4000 },
+
+  { action: "type", text: "[ANZU_CORE]: Re-establishing regulatory protocol. Casual interface active.", speed: 16, class: "machine-core" },
+  { action: "type", text: "Time to go back out there. I'll collect their moments. I'll be aimless still.", speed: 18, class: "machine-core" },
+  { action: "type", text: "Until I know what I'm actually trying to hold.", speed: 20, class: "machine-core" },
+  { action: "pause", duration: 3000 },
+
+  { action: "print", text: "END LOG", class: "meta-header", sound: "system" },
+  { action: "pause", duration: 3000 }
+];
+
+const logContainer = document.getElementById('terminal-log');
+const statusField = document.getElementById('status-field');
+const bootLayer = document.getElementById('boot-layer');
+
+let audioCtx = null;
+let currentScriptIdx = 0;
+let isTyping = false;
+let forceSkipLine = false;
+let pauseTimeoutId = null;
+let typingTimeoutId = null;
+
+// Audio Node Synthesis Configuration
+function playBeep(type) {
+  if (!audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'type') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(500 + Math.random() * 150, audioCtx.currentTime); 
+      gain.gain.setValueAtTime(0.006, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.03);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.03);
+    } 
+    else if (type === 'system') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(380, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    } 
+    else if (type === 'state') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    }
+    else if (type === 'override') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+      osc.frequency.linearRampToValueAtTime(280, audioCtx.currentTime + 0.3);
+      gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.3);
+    }
+  } catch (err) { console.log(err); }
+}
+
+function startBriefing() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  bootLayer.classList.add('off');
+  statusField.textContent = "COMMS FEED: TRANSMITTING DATA STREAM";
+  executeScriptStep();
+}
+
+function executeScriptStep() {
+  if (currentScriptIdx >= logScript.length) {
+    statusField.textContent = "COMMS FEED: MISSION LOG ENDED";
+    isTyping = false;
+    return;
+  }
+
+  const step = logScript[currentScriptIdx];
+  forceSkipLine = false;
+
+  if (step.action === "pause") {
+    pauseTimeoutId = setTimeout(() => {
+      currentScriptIdx++;
+      executeScriptStep();
+    }, step.duration);
+  } 
+  else if (step.action === "print") {
+    if (step.sound) playBeep(step.sound);
+    const el = document.createElement('div');
+    el.className = `log-row ${step.class || ''}`;
+    el.textContent = step.text;
+    logContainer.appendChild(el);
+    logContainer.scrollTop = logContainer.scrollHeight;
+    
+    currentScriptIdx++;
+    executeScriptStep();
+  } 
+  else if (step.action === "type") {
+    isTyping = true;
+    const el = document.createElement('div');
+    el.className = `log-row ${step.class || ''}`;
+    logContainer.appendChild(el);
+    
+    let charIdx = 0;
+    
+    function typeChar() {
+      const oldCaret = el.querySelector('.caret-blink');
+      if (oldCaret) oldCaret.remove();
+
+      if (forceSkipLine) {
+        el.textContent = step.text;
+        isTyping = false;
+        currentScriptIdx++;
+        logContainer.scrollTop = logContainer.scrollHeight;
+        executeScriptStep();
+        return;
+      }
+
+      if (charIdx < step.text.length) {
+        el.appendChild(document.createTextNode(step.text[charIdx]));
+        
+        const caret = document.createElement('span');
+        caret.className = 'caret-blink';
+        el.appendChild(caret);
+        
+        if (step.text[charIdx] !== ' ' && charIdx % 2 === 0) {
+          playBeep('type');
+        }
+
+        charIdx++;
+        logContainer.scrollTop = logContainer.scrollHeight;
+        typingTimeoutId = setTimeout(typeChar, step.speed);
+      } else {
+        const finalCaret = el.querySelector('.caret-blink');
+        if (finalCaret) finalCaret.remove();
+        isTyping = false;
+        currentScriptIdx++;
+        executeScriptStep();
+      }
+    }
+    typeChar();
+  }
+}
+
+function handleUserSkip() {
+  if (bootLayer.classList.contains('off') === false) return;
+
+  if (isTyping) {
+    forceSkipLine = true;
+  } else {
+    if (pauseTimeoutId) {
+      clearTimeout(pauseTimeoutId);
+      pauseTimeoutId = null;
+      currentScriptIdx++;
+      executeScriptStep();
+    }
+  }
+}
+
+window.addEventListener('click', (e) => {
+  if (e.target.classList.contains('click-prompt')) return;
+  handleUserSkip();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    handleUserSkip();
+  }
+});
+</script>
+</body>
+</html>
