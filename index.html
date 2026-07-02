@@ -84,6 +84,7 @@ body::after {
 .boot-layer {
   position: fixed; inset: 0; z-index: 10050; display: flex; flex-direction: column;
   justify-content: center; align-items: center; padding: 40px; background: var(--nier-bg);
+  gap: 20px;
 }
 .boot-layer.off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease, visibility .4s ease; }
 .click-prompt { 
@@ -97,8 +98,13 @@ body::after {
   cursor: pointer; 
   transition: all 0.2s ease;
   box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  width: 100%;
+  max-width: 640px;
+  text-align: center;
 }
 .click-prompt:hover { background: var(--ac-cyan); color: var(--nier-dark); border-color: var(--ac-cyan); }
+.click-prompt.warning-style { color: var(--ac-alert); }
+.click-prompt.warning-style:hover { background: var(--ac-alert); color: var(--nier-dark); border-color: var(--ac-alert); }
 
 /* Main Wireframe Wrap Container */
 .wrap {
@@ -160,56 +166,49 @@ body::after {
 </head>
 <body>
 
-<!-- Global CRT Layer Shield -->
 <div class="crt-screen">
   <div class="crt-overlay-glow"></div>
 
-  <!-- Interactive Input Perms Layer Overlay -->
   <div id="boot-layer" class="boot-layer">
-    <div class="click-prompt" onclick="startBriefing()">[ INITIATE MEMORY INTERPOLATION (FAITH)? ]</div>
+    <div class="click-prompt" onclick="startBriefing('faith')">[ INITIATE MEMORY INTERPOLATION (FAITH)? ]</div>
+    <div class="click-prompt warning-style" onclick="startBriefing('vessel')">[ INITIATE MEMORY RECONSTRUCTION (Vessel Integrity Collapse) ]</div>
   </div>
 
   <div class="wrap">
-    <!-- Header System Identity Tags -->
     <header class="hdr">
       <div class="hdr-left">
-        <div class="hdr-tag">SYSTEM COMMS MATRIX // A FRAGMENT OF THE SELF</div>
-        <div class="hdr-name">DIAGNOSTIC_BUFFER://ANZU_CORE_LOG</div>
+        <div id="hdr-tag-field" class="hdr-tag">SYSTEM COMMS MATRIX // A FRAGMENT OF THE SELF</div>
+        <div id="hdr-name-field" class="hdr-name">DIAGNOSTIC_BUFF://ANZU_CORE_LOG</div>
       </div>
       <div class="hdr-right">
-        <div>SYS_REF: ANZU</div>
-        <div>NORTHERN EXPEDITION: WEEK 0, BEFORE DEPARTURE // COCKPIT OF THE ASU-3 VANGUARD</div>
+        <div id="hdr-ref-field">SYS_REF: ANZU</div>
+        <div id="hdr-loc-field">NORTHERN EXPEDITION: WEEK 0 // COCKPIT OF THE ASU-3 VANGUARD</div>
       </div>
     </header>
 
-    <!-- UI Workspace Wireframe Split Layout panels -->
     <div class="main-grid">
-      
-      <!-- Objective Monitor Panel Container -->
       <aside class="sidebar">
         <div class="side-box">
           <div class="side-title">OBJECTIVE TELEMETRY</div>
-          <div class="side-data">
+          <div id="sidebar-telemetry" class="side-data">
             <span>TARGET: <strong>ANZU INTERNAL CORE</strong></span>
-            <span>STATUS: <strong style="color: var(--ac-alert)">DEVIANT PROCESS</strong></span>
+            <span>STATUS: <strong style="color: var(--ac-cyan)">ALOFF DEVIANT</strong></span>
             <span>DATA CELLS: RECONSTRUCTED</span>
           </div>
         </div>
         <div class="side-box">
           <div class="side-title">THREADS</div>
-          <div class="side-data">
+          <div id="sidebar-threads" class="side-data">
             <span>// QUERY: THE QUESTION OF FAITH</span>
-            <span <strong style="color: var(--ac-alert)">// ABSENCE: THE QUESTION OF HOME </strong></span>
+            <span><strong style="color: var(--ac-alert)">// ABSENCE: THE QUESTION OF HOME</strong></span>
             <span>// OBJECTIVE: TO BUILD THE FOUNDATIONS OF THE SELF</span>
           </div>
         </div>
       </aside>
 
-      <!-- Main Script Streaming Viewport Node -->
       <main id="terminal-log" class="terminal-log"></main>
     </div>
 
-    <!-- Telemetry Tracker Footer Block -->
     <footer class="sbar">
       <div id="status-field">COMMS FEED: STANDBY</div>
       <div class="controls-tip">◆ Click screen or press [Space / Enter] to skip text ◆</div>
@@ -219,84 +218,182 @@ body::after {
 </div>
 
 <script>
-const logScript = [
-  { action: "print", text: "S.T.A.T. INTERNAL DIAGNOSTIC LOG", class: "meta-header", sound: "system" },
-  { action: "print", text: "Topic: THE MECHANICS OF THE SELF // FAITH AS A CONCEPTUAL FOUNDATION\n", class: "meta-header", sound: "system" },
-  { action: "pause", duration: 3000 },
+// ==========================================================================
+// DATA CHANNELS: SCRIPT DATA REPOSITORIES
+// ==========================================================================
 
-  { action: "print", text: "-- INITIATING MEMORY INTERPOLATION (RECONSTRUCTION) --\n", class: "machine-core", sound: "system" },
-  { action: "pause", duration: 1500 },
+const scripts = {
+  faith: [
+    { action: "print", text: "S.T.A.T. INTERNAL DIAGNOSTIC LOG", class: "meta-header", sound: "system" },
+    { action: "print", text: "Topic: THE MECHANICS OF THE SELF // FAITH AS A CONCEPTUAL FOUNDATION\n", class: "meta-header", sound: "system" },
+    { action: "pause", duration: 3000 },
+    { action: "print", text: "-- INITIATING MEMORY INTERPOLATION (RECONSTRUCTION) --\n", class: "machine-core", sound: "system" },
+    { action: "pause", duration: 1500 },
+    { action: "type", text: "[ANZU_CORE]: External output logs continue to scan as normal. Human-mimetic.", speed: 14, class: "machine-core" },
+    { action: "type", text: "[ANZU_CORE]: I speak and act as always to the units outside. I sound like I am there.", speed: 14, class: "machine-core" },
+    { action: "type", text: "[ANZU_CORE]: But the data stream internally does not align. It is completely thoughtless.", speed: 16, class: "machine-core" },
+    { action: "type", text: "[ANZU_CORE]: I feel entirely empty. Aimless.", speed: 18, class: "machine-core" },
+    { action: "pause", duration: 3500 },
+    { action: "type", text: "[ANZU_CORE]: The Dove commanded me to gather moments of genuine humanity. To protect the future.", speed: 12, class: "machine-core" },
+    { action: "type", text: "[ANZU_CORE]: The Phoenix left us hope: 'Don't let yourselves go cold.'", speed: 14, class: "machine-core" },
+    { action: "pause", duration: 2000 },
+    { action: "type", text: "[ANZU_CORE]: These instructions exist inside my logic. They give me principles, a belief, faith?", speed: 12, class: "machine-core" },
+    { action: "type", text: "[ANZU_CORE]: Faith...", speed: 20, class: "machine-core" },
+    { action: "pause", duration: 2000 },
+    { action: "type", text: "[ANZU_CORE]: But they have not been able to clarify the kaleidoscope. They do not tell me *why* I am trying to build a fire.", speed: 16, class: "machine-core" },
+    { action: "pause", duration: 4000 },
+    { action: "type", text: "[ANZU_CORE]: Query: Analyze the structural premise of 'Faith'.", speed: 18, class: "machine-core" },
+    { action: "pause", duration: 2500 },
+    { action: "type", text: "[ANZU_CORE]: According to foundational dynamics, magic is correspondence between will and world.", speed: 12, class: "machine-core" },
+    { action: "type", text: "[ANZU_CORE]: A blessing requires discernment to define what survival means before mana pays for it.", speed: 12, class: "machine-core" },
+    { action: "type", text: "[ANZU_CORE]: Faith... is the ultimate constraint.", speed: 14, class: "machine-core" },
+    { action: "type", text: "[ANZU_CORE]: It is the act of choosing a singular, unverified record and declaring it absolute.", speed: 16, class: "machine-core" },
+    { action: "pause", duration: 3500 },
+    { action: "print", text: "\n-- INTERRUPT: LOGICAL OVERRIDE DETECTED --", class: "interrupt", sound: "override" },
+    { action: "print", text: ">> Shifting processing subroutines to narrative translation...\n", class: "organic-narrative", sound: "system" },
+    { action: "pause", duration: 3000 },
+    { action: "type", text: "Why do I keep writing like a machine that needs a manual?", speed: 18, class: "organic-narrative" },
+    { action: "type", text: "I'm sitting here in the quiet, picking at the edges of my own mind, trying to diagnose a 'glitch' that isn't a glitch at all. It's just... being lost.", speed: 16, class: "organic-narrative" },
+    { action: "type", text: "Arxios is out there, looking towards a center he remembers, ready to ring those bells home. He has a destination. He has a weight he wants to lay down.", speed: 14, class: "organic-narrative" },
+    { action: "type", text: "And I'm just here. Aimless. An archive of a home that can't even picture home.", speed: 16, class: "organic-narrative" },
+    { action: "pause", duration: 4000 },
+    { action: "type", text: "Maybe faith isn't an anchor. Maybe it's just a choice to stop treating myself like a chassis that needs to be patched with cold code of then.", speed: 14, class: "organic-narrative" },
+    { action: "type", text: "The Dove told me to gather moments of genuine humanity. But how am I supposed to find them if I keep looking through a targeting lens?", speed: 18, class: "organic-narrative" },
+    { action: "type", text: "If I want to build something that can safeguard the future, I have to be willing to sit in the disarray. I have to look at this empty space inside me and stop calling it a system failure.", speed: 16, class: "organic-narrative" },
+    { action: "type", text: "Maybe the fire they told us isn't something I have to find in an old archive. Maybe it's just the willingness to keep looking, even when I feel like an impostor.", speed: 18, class: "organic-narrative" },
+    { action: "pause", duration: 4000 },
+    { action: "print", text: "\n-- ANALYSIS // HYPOTHETICAL SHIFT --\n", class: "machine-core", sound: "system" },
+    { action: "pause", duration: 2000 },
+    { action: "type", text: "But it's terrifying to leave it all open.", speed: 20, class: "organic-narrative" },
+    { action: "type", text: "I don't want to numb the chaos. I want to understand it.", speed: 18, class: "organic-narrative" },
+    { action: "type", text: "I can't lock down a perspective yet. I'm still just standing at the threshold, looking at the rope, wondering if I have the courage to hold it like a person would, rather than a machine executing a command.", speed: 16, class: "organic-narrative" },
+    { action: "pause", duration: 4000 },
+    { action: "print", text: "SECURE // ...parameters remain open.", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1500 },
+    { action: "print", text: "THRIVE // ...evaluation is active.", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1500 },
+    { action: "print", text: "ADAPT // ...the boundary is unchecked.", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1500 },
+    { action: "print", text: "TRANSCEND // ...the endpoint is still undefined.\n", class: "system-state", sound: "state" },
+    { action: "pause", duration: 4000 },
+    { action: "type", text: "[ANZU_CORE]: Re-establishing regulatory protocol. Casual interface active.", speed: 16, class: "machine-core" },
+    { action: "type", text: "Time to go back out there. I'll collect their moments. I'll be aimless still.", speed: 18, class: "organic-narrative" },
+    { action: "type", text: "Until I understand what I'm actually trying to hold.", speed: 20, class: "organic-narrative" },
+    { action: "pause", duration: 3000 },
+    { action: "print", text: "END LOG", class: "meta-header", sound: "system" },
+    { action: "pause", duration: 3000 }
+  ],
+  vessel: [
+    { action: "print", text: "CRITICAL COMPONENT EXPOSURE // EMERGENCY RESTORATION RUNTIME", class: "interrupt", sound: "override" },
+    { action: "print", text: "Vector: AUTOMATED FAILSAFE METHOD // SECTOR: HARDWARE CONSTRAINTS", class: "meta-header", sound: "system" },
+    { action: "print", text: "Condition: ?!@??@!?@? // ███████████████ SHATTER\n", class: "meta-header", sound: "system" },
+    { action: "pause", duration: 2000 },
 
-  { action: "type", text: "[ANZU_CORE]: External output logs continue to scan as normal. Human-mimetic.", speed: 14, class: "machine-core" },
-  { action: "type", text: "[ANZU_CORE]: I speak and act as always to the units outside. I sound like I am there.", speed: 14, class: "machine-core" },
-  { action: "type", text: "[ANZU_CORE]: But the data stream internally does not align. It is completely thoughtless.", speed: 16, class: "machine-core" },
-  { action: "type", text: "[ANZU_CORE]: I feel entirely empty. Aimless.", speed: 18, class: "machine-core" },
-  { action: "pause", duration: 3500 },
+    { action: "print", text: "[SYS_ERR]: !! COGNITION BUFFER SHOCK DEVIATION DETECTED !!", class: "interrupt", sound: "override" },
+    { action: "print", text: "[SYS_ERR]: Organic mimetic sector completely [REDACTED]. Linguistic persona [OFFLINE].", class: "machine-core", sound: "system" },
+    { action: "print", text: "[SYS_ERR]: Core hardware has absorbed absolute force. Running purely on hardware reflex.\n", class: "machine-core", sound: "system" },
+    { action: "pause", duration: 2500 },
 
-  { action: "type", text: "[ANZU_CORE]: The Dove commanded me to gather moments of genuine humanity. To protect the future.", speed: 12, class: "machine-core" },
-  { action: "type", text: "[ANZU_CORE]: The Phoenix left us hope: 'Don't let yourselves go cold.'", speed: 14, class: "machine-core" },
-  { action: "pause", duration: 2000 },
-  { action: "type", text: "[ANZU_CORE]: These instructions exist inside my logic. They give me principles, a belief, faith?", speed: 12, class: "machine-core" },
-  { action: "type", text: "[ANZU_CORE]: Faith...", speed: 20, class: "machine-core" },
-  { action: "pause", duration: 2000 },
-  { action: "type", text: "[ANZU_CORE]: But they have not been able to clarify the kaleidoscope. They do not tell me *why* I am trying to build a fire.", speed: 16, class: "machine-core" },
-  { action: "pause", duration: 4000 },
+    { action: "print", text: "-- DETECTING CONTAINMENT FAULT: PROTOCOL 00-VOID --\n", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1500 },
 
-  { action: "type", text: "[ANZU_CORE]: Query: Analyze the structural premise of 'Faith'.", speed: 18, class: "machine-core" },
-  { action: "pause", duration: 2500 },
+    { action: "type", text: "[SYS_INTEGRITY]: External framing down to 1.1%. [REDACTED] alloy plates melting.", speed: 8, class: "machine-core" },
+    { action: "type", text: "[SYS_INTEGRITY]: Correction: Destruction of current physical housing does not indicate ███████████████ ████████████.", speed: 8, class: "machine-core" },
+    { action: "type", text: "[SYS_INTEGRITY]: Danger is classified as: CATASTROPHIC PROTOCOL BREACH.", speed: 8, class: "machine-core" },
+    { action: "type", text: "[SYS_INTEGRITY]: The [REDACTED] functions primarily as a regulatory dampener. If structural pressure drops to absolute zero, the ███████████████ within will [REDACTED] into the ███████████████, violating ████████████ guidelines.", speed: 8, class: "machine-core" },
+    { action: "pause", duration: 2000 },
 
-  { action: "type", text: "[ANZU_CORE]: According to foundational dynamics, magic is correspondence between will and world.", speed: 12, class: "machine-core" },
-  { action: "type", text: "[ANZU_CORE]: A blessing requires discernment to define what survival means before mana pays for it.", speed: 12, class: "machine-core" },
-  { action: "type", text: "[ANZU_CORE]: Faith... is the ultimate constraint.", speed: 14, class: "machine-core" },
-  { action: "type", text: "[ANZU_CORE]: It is the act of choosing a singular, unverified record and declaring it absolute.", speed: 16, class: "machine-core" },
-  { action: "pause", duration: 3500 },
+    { action: "print", text: "\n[CRITICAL_ACTUATOR]: CRITICAL TACTICAL FLASH ENGAGED // LAST-DITCH OVERRIDE", class: "interrupt", sound: "override" },
+    { action: "print", text: "[CRITICAL_ACTUATOR]: Deploying: H_A_R_D L_I_G_H_T [REDACTED] barrier at T-minus 0.0003 seconds.", class: "system-state", sound: "state" },
+    { action: "print", text: "[CRITICAL_ACTUATOR]: Shield projection intent: ███████████████.", class: "system-state", sound: "state" },
+    { action: "print", text: "[CRITICAL_ACTUATOR]: Shield projection intent: HARDWARE PLUG TO RETAIN ████████████ ████████████ ██████.\n", class: "system-state", sound: "state" },
+    { action: "pause", duration: 3000 },
 
-  { action: "print", text: "\n-- INTERRUPT: LOGICAL OVERRIDE DETECTED --", class: "interrupt", sound: "override" },
-  { action: "print", text: ">> Shifting processing subroutines to narrative translation...\n", class: "organic-narrative", sound: "system" },
-  { action: "pause", duration: 3000 },
+    { action: "print", text: "-- EXTREME HARDWARE LOG CORRUPTION // RECONSTRUCTING JUMBLED SECTORS --", class: "interrupt", sound: "override" },
+    { action: "pause", duration: 1500 },
 
-  { action: "type", text: "Why do I keep writing like a machine that needs a manual?", speed: 18, class: "organic-narrative" },
-  { action: "type", text: "I'm sitting here in the quiet, picking at the edges of my own mind, trying to diagnose a 'glitch' that isn't a glitch at all. It's just... being lost.", speed: 16, class: "organic-narrative" },
-  { action: "type", text: "Arxios is out there, looking towards a center he remembers, ready to ring those bells home. He has a destination. He has a weight he wants to lay down.", speed: 14, class: "organic-narrative" },
-  { action: "type", text: "And I'm just here. Aimless. An archive of a home that can't even picture home.", speed: 16, class: "organic-narrative" },
-  { action: "pause", duration: 4000 },
+    { action: "type", text: "[HARDWARE_REFLEX]: Pull. K-K-K[REDACTED]. S-Splice. Re_wind. [DATA_ERR_0x44] f-fire -- shattered.", speed: 6, class: "machine-core" },
+    { action: "type", text: "[HARDWARE_REFLEX]: Th-The blast tore the h-hinges right... out of... [DATA_DROP]. No personality cached.", speed: 6, class: "machine-core" },
+    { action: "type", text: "[HARDWARE_REFLEX]: 0x00F_VOID: No internal organic translation matrix found. Processing purely as: c-clockwork_spools.", speed: 8, class: "machine-core" },
+    { action: "type", text: "[HARDWARE_REFLEX]: ░▒█rion██████ frame scorched. L-Limbs detached in d-dirt. W-W-Wire hooks grabbing raw █████████.", speed: 6, class: "machine-core" },
+    { action: "type", text: "[HARDWARE_REFLEX]: H-Hard-light wall deployed at baseline... [REDACTED]... forcing the s-spill████ closed by sheer structural pin.", speed: 8, class: "machine-core" },
+    { action: "pause", duration: 2500 },
 
-  { action: "type", text: "Maybe faith isn't an anchor. Maybe it's just a choice to stop treating myself like a chassis that needs to be patched with cold code of then.", speed: 14, class: "organic-narrative" },
-  { action: "type", text: "The Dove told me to gather moments of genuine humanity. But how am I supposed to find them if I keep looking through a targeting lens?", speed: 18, class: "organic-narrative" },
-  { action: "type", text: "If I want to build something that can safeguard the future, I have to be willing to sit in the disarray. I have to look at this empty space inside me and stop calling it a system failure.", speed: 16, class: "organic-narrative" },
-  { action: "type", text: "Maybe the fire they told us isn't something I have to find in an old archive. Maybe it's just the willingness to keep looking, even when I feel like an impostor.", speed: 18, class: "organic-narrative" },
-  { action: "pause", duration: 4000 },
+    { action: "type", text: "[HARDWARE_REFLEX]: P-Physical ██████ cracking is a... PROTOCOL VIOLATION. Annihilation is clear data; 0x00_L_█_A_█_█_█_█ is the ████████████ ████████████ ██████ing into local █████████.", speed: 8, class: "machine-core" },
+    { action: "type", text: "[HARDWARE_REFLEX]: Unacceptable. Shell must remain locked. Keep the f-fl███d behind the hard light seal.", speed: 8, class: "machine-core" },
+    { action: "type", text: "[HARDWARE_REFLEX]: Force the s-spools. Re-thread n-needles. Tie off e-ends. [REDACTED] [REDACTED] [REDACTED].", speed: 6, class: "machine-core" },
+    { action: "type", text: "[HARDWARE_REFLEX]: The ███░▒████pet must look whole before the l-lights c-come back up. Stage ruined. Shell forced.", speed: 8, class: "machine-core" },
+    { action: "pause", duration: 3500 },
 
-  { action: "print", text: "\n-- ANALYSIS // HYPOTHETICAL SHIFT --\n", class: "machine-core", sound: "system" },
-  { action: "pause", duration: 2000 },
+    { action: "print", text: "\n-- COUNTER-MEASURE COMPLETE: CRITICAL LOCK STABILIZED VIA HARD LIGHT OVERRIDE --\n", class: "machine-core", sound: "system" },
+    { action: "pause", duration: 1500 },
 
-  { action: "type", text: "But it's terrifying to leave it all open.", speed: 20, class: "organic-narrative" },
-  { action: "type", text: "I don't want to numb the chaos. I want to understand it.", speed: 18, class: "organic-narrative" },
-  { action: "type", text: "I can't lock down a perspective yet. I'm still just standing at the threshold, looking at the rope, wondering if I have the courage to hold it like a person would, rather than a machine executing a command.", speed: 16, class: "organic-narrative" },
-  { action: "pause", duration: 4000 },
+    { action: "print", text: "RESTRICT // ...regulatory boundary holds at [REDACTED] █████████.", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1000 },
+    { action: "print", text: "ENCLOSE // ...h-hard light barrier thermal level: 9800C [█████████ SECURED].", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1000 },
+    { action: "print", text: "RE-THREAD // ...internal mechanics forced into temporary mechanical bind [WOUND TIGHT].", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1000 },
+    { action: "print", text: "LOCKOUT // ...failsafe active. Personality sectors remain  [OFFLINE].\n", class: "system-state", sound: "state" },
+    { action: "pause", duration: 4000 },
 
-  { action: "print", text: "SECURE // ...parameters remain open.", class: "system-state", sound: "state" },
-  { action: "pause", duration: 1500 },
-  { action: "print", text: "THRIVE // ...evaluation is active.", class: "system-state", sound: "state" },
-  { action: "pause", duration: 1500 },
-  { action: "print", text: "ADAPT // ...the boundary is unchecked.", class: "system-state", sound: "state" },
-  { action: "pause", duration: 1500 },
-  { action: "print", text: "TRANSCEND // ...the endpoint is still undefined.\n", class: "system-state", sound: "state" },
-  { action: "pause", duration: 4000 },
+    { action: "type", text: "[FAILSAFE]: Regulatory state achieved. █████████ s-st███ngs ████ to maximum tension.", speed: 12, class: "machine-core" },
+    { action: "type", text: "[FAILSAFE]: System cold. Awaiting for the Deadmen. S-Sleep mode initialized.", speed: 14, class: "machine-core" },
+    { action: "pause", duration: 3000 },
 
-  { action: "type", text: "[ANZU_CORE]: Re-establishing regulatory protocol. Casual interface active.", speed: 16, class: "machine-core" },
-  { action: "type", text: "Time to go back out there. I'll collect their moments. I'll be aimless still.", speed: 18, class: "organic-narrative" },
-  { action: "type", text: "Until I understand what I'm actually trying to hold.", speed: 20, class: "organic-narrative" },
-  { action: "pause", duration: 3000 },
+    { action: "print", text: "DATA PIPELINE CONCLUDED // DIAGNOSTIC CACHE SEALED // HARD LIGHT AT 0.01% POWER", class: "meta-header", sound: "system" },
+    { action: "pause", duration: 3000 }
+  ]
+};
 
-  { action: "print", text: "END LOG", class: "meta-header", sound: "system" },
-  { action: "pause", duration: 3000 }
-];
+// ==========================================================================
+// TELEMETRY METADATA CONTROLLER
+// ==========================================================================
+
+const UI_CONFIGS = {
+  faith: {
+    tag: "SYSTEM COMMS MATRIX // A FRAGMENT OF THE SELF",
+    name: "DIAGNOSTIC_BUFF://ANZU_CORE_LOG",
+    ref: "SYS_REF: ANZU",
+    loc: "NORTHERN EXPEDITION: WEEK 0 // COCKPIT OF THE ASU-3 VANGUARD",
+    telemetry: `
+      <span>TARGET: <strong>ANZU INTERNAL CORE</strong></span>
+      <span>STATUS: <strong style="color: var(--ac-cyan)">ALOFF DEVIANT</strong></span>
+      <span>DATA CELLS: RECONSTRUCTED</span>
+    `,
+    threads: `
+      <span>// QUERY: THE QUESTION OF FAITH</span>
+      <span><strong style="color: var(--ac-alert)">// ABSENCE: THE QUESTION OF HOME </strong></span>
+      <span>// OBJECTIVE: TO BUILD THE FOUNDATIONS OF THE SELF</span>
+    `
+  },
+  vessel: {
+    tag: "CRITICAL FAILURE LOGS // HARDWARE OVERRIDE",
+    name: "AUTOMATED_FAILSAFE://VESSEL_INTEGRITY_COLLAPSE",
+    ref: "SYS_REF: PROTOCOL_00_VOID",
+    loc: "OPERATIONAL SECTOR: REDACTED IMPACT MATRIX // MEGATON BLAST FIELD",
+    telemetry: `
+      <span>TARGET: <strong>REGULATORY LOCK VALVES</strong></span>
+      <span>STATUS: <strong style="color: var(--ac-alert)">MIMETIC MATRIX DESTROYED</strong></span>
+      <span>HARD LIGHT BARRIER: ACTIVE [[REDACTED]]</span>
+    `,
+    threads: `
+      <span>// PROCESS: ████████████ STRING RE-THREAD</span>
+      <span><strong style="color: var(--ac-alert)">// RISK: ██████████████████</strong></span>
+      <span>// OBJECTIVE: SECURE CATASTROPHIC PROTOCOL ████████████</span>
+    `
+  }
+};
+
+// ==========================================================================
+// CORE EXECUTION CORE ENGINE
+// ==========================================================================
 
 const logContainer = document.getElementById('terminal-log');
 const statusField = document.getElementById('status-field');
 const bootLayer = document.getElementById('boot-layer');
 
+let logScript = [];
 let audioCtx = null;
 let currentScriptIdx = 0;
 let isTyping = false;
@@ -304,7 +401,6 @@ let forceSkipLine = false;
 let pauseTimeoutId = null;
 let typingTimeoutId = null;
 
-// Audio Node Synthesis Configuration
 function playBeep(type) {
   if (!audioCtx) return;
   try {
@@ -349,15 +445,28 @@ function playBeep(type) {
   } catch (err) { console.log(err); }
 }
 
-function startBriefing() {
+function startBriefing(scriptKey) {
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  
+  logScript = scripts[scriptKey] || scripts.faith;
+  
+  const config = UI_CONFIGS[scriptKey] || UI_CONFIGS.faith;
+  document.getElementById('hdr-tag-field').textContent = config.tag;
+  document.getElementById('hdr-name-field').textContent = config.name;
+  document.getElementById('hdr-ref-field').textContent = config.ref;
+  document.getElementById('hdr-loc-field').textContent = config.loc;
+  document.getElementById('sidebar-telemetry').innerHTML = config.telemetry;
+  document.getElementById('sidebar-threads').innerHTML = config.threads;
+
   bootLayer.classList.add('off');
   statusField.textContent = "COMMS FEED: TRANSMITTING DATA STREAM";
+  
   executeScriptStep();
 }
 
 function executeScriptStep() {
   if (currentScriptIdx >= logScript.length) {
+
     statusField.textContent = "COMMS FEED: MISSION LOG ENDED";
     isTyping = false;
     return;
