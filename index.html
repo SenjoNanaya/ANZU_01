@@ -4,77 +4,469 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TACTICAL BRIEFING // ANZU_CORE_DIAGNOSTIC</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
 :root {
-  /* NieR: Automata Signature Dark Mode Palette */
-  --nier-bg: #1c1b18;      
-  --nier-txt: #dfdbcb;     
-  --nier-muted: #747264;   
-  --nier-dark: #12110f;    
-  
-  /* Armored Core Tactical HUD Additions */
-  --ac-alert: #e06c53;     
-  --ac-cyan: #56b3c8;      
+  /* Phase 1 (0s - 2s): Incumbent NieR: Automata Dark Mode + AC Tactical HUD */
+  --nier-bg: #1c1b18;
+  --nier-txt: #dfdbcb;
+  --nier-muted: #747264;
+  --nier-dim: #747264;
+  --nier-dark: #12110f;
+  --nier-surface-high: #262521;
+  --nier-box-bg: rgba(18, 17, 15, 0.42);
+
+  --ac-alert: #e06c53;
+  --ac-cyan: #56b3c8;
+  --witness: #56b3c8;
+  --select-bg: rgba(86, 179, 200, 0.28);
+  --select-fg: #dfdbcb;
+
+  --line-soft: rgba(116, 114, 100, 0.22);
+  --line-mid: rgba(116, 114, 100, 0.36);
+  --line-strong: rgba(116, 114, 100, 0.45);
+  --hdr-rule: rgba(116, 114, 100, 0.4);
+  --hdr-top-bar: transparent;
+  --inset-frame: transparent;
+  --paper-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+
+  --organic-fg: #f1ebd9;
+  --organic-bg: rgba(86, 179, 200, 0.05);
+  --organic-border: transparent;
+  --interrupt-bg: transparent;
+  --corrupted-bg: rgba(224, 108, 83, 0.06);
+
+  --eye-ink: #dfdbcb;
+  --eye-muted: #747264;
+  --eye-socket: #12110f;
+  --eye-iris-light: #dfdbcb;
+  --eye-accent: #56b3c8;
+
   --mono: 'JetBrains Mono', monospace;
+  --shift-dur: 0.72s;
+  --shift-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ui-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-html { background: var(--nier-bg); }
+/* Phase 2 (Post-Crash Recovery): Anzu's Artifact Sheet — YoRHa Olive-Beige & Ink */
+:root.eye-awake {
+  --nier-bg: #C8C2AA;          /* --crt-beige */
+  --nier-txt: #1F1C18;         /* --ink */
+  --nier-muted: #3A372F;       /* --ink-2 */
+  --nier-dim: #4D493E;         /* --ink-3 */
+  --nier-dark: #D4CEB8;        /* --surface-raised */
+  --nier-surface-high: #DCD8C0;/* --surface-high */
+  --nier-box-bg: #D4CEB8;
+
+  --ac-alert: #3A2820;         /* --danger-drab (never neon red) */
+  --ac-cyan: #4A4325;          /* --olive */
+  --witness: #57513F;          /* --witness */
+  --select-bg: #BAB5A1;        /* --selection-wash */
+  --select-fg: #1F1C18;
+
+  --line-soft: rgba(31, 28, 24, 0.12);
+  --line-mid: rgba(31, 28, 24, 0.22);
+  --line-strong: rgba(31, 28, 24, 0.38);
+  --hdr-rule: #1F1C18;
+  --hdr-top-bar: #1F1C18;
+  --inset-frame: rgba(31, 28, 24, 0.14);
+  --paper-shadow: 0 18px 38px -28px rgba(31, 28, 24, 0.48);
+
+  --organic-fg: #1F1C18;
+  --organic-bg: rgba(220, 216, 192, 0.82);
+  --organic-border: #57513F;
+  --interrupt-bg: rgba(58, 40, 32, 0.065);
+  --corrupted-bg: rgba(58, 40, 32, 0.045);
+
+  --eye-ink: #1F1C18;
+  --eye-muted: #4D493E;
+  --eye-socket: #1F1C18;
+  --eye-iris-light: #DCD8C0;
+  --eye-accent: #4A4325;
+}
+
+html {
+  background: var(--nier-bg);
+  transition: background-color var(--shift-dur) var(--shift-ease);
+}
+
 body {
   background: var(--nier-bg);
   color: var(--nier-txt);
   font-family: var(--mono);
-  font-size: 15px;         
-  line-height: 1.75;       
+  font-size: 15px;
+  line-height: 1.75;
   letter-spacing: .01em;
   -webkit-font-smoothing: antialiased;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   cursor: pointer;
+  transition:
+    background-color var(--shift-dur) var(--shift-ease),
+    color var(--shift-dur) var(--shift-ease);
+}
+
+::selection {
+  background: var(--select-bg);
+  color: var(--select-fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--nier-txt);
+  outline-offset: 2px;
 }
 
 /* ==========================================================================
-   ADVANCED CRT & RASTER SIMULATION LAYERS
+   CRASH / SIGNAL LOSS STATIC RECOVERY OVERLAY
    ========================================================================== */
 
-/* 1. Micro-Scanlines & Tactile Grid Overlay */
-body::before {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+@keyframes crash-jitter {
+  0%   { transform: translate(0, 0); }
+  12%  { transform: translate(-5px, 1px) skewX(-0.6deg); }
+  25%  { transform: translate(4px, -2px) skewX(0.5deg); }
+  38%  { transform: translate(-3px, 2px); }
+  52%  { transform: translate(6px, -1px) skewX(-0.4deg); }
+  66%  { transform: translate(-2px, 1px); }
+  80%  { transform: translate(2px, 0); }
+  100% { transform: translate(0, 0); }
+}
+
+:root.crash-active .crt-screen {
+  animation: crash-jitter 0.46s steps(2, end) 1;
+}
+
+#crash-static-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10090;
+  pointer-events: none;
+  opacity: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transition: opacity 0.14s linear;
+}
+:root.crash-static-on #crash-static-canvas {
+  opacity: 1;
+}
+
+.crash-banner {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10095;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  width: min(560px, calc(100vw - 32px));
+  border: 1px solid #e06c53;
+  background: rgba(18, 17, 15, 0.94);
+  color: #dfdbcb;
+  padding: 14px 20px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.16s linear, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.crash-banner-code {
+  font-weight: 700;
+  color: #e06c53;
+  margin-bottom: 4px;
+}
+.crash-banner-sub {
+  font-size: 11px;
+  color: #dfdbcb;
+  opacity: 0.86;
+}
+
+:root.crash-banner-visible .crash-banner {
+  opacity: 1;
+  visibility: visible;
+}
+:root.crash-recovering .crash-banner {
+  background: rgba(31, 28, 24, 0.95);
+  border-color: #C8C2AA;
+  color: #DCD8C0;
+}
+:root.crash-recovering .crash-banner-code {
+  color: #C8C2AA;
+}
+
+/* ==========================================================================
+   ATMOSPHERIC SURFACE LAYERS (DARK CRT -> YORHA ARCHIVAL PAPER CROSS-FADE)
+   ========================================================================== */
+
+/* 1. Incumbent Dark CRT Scanlines & Tactile Grid (fades out on recovery) */
+.crt-layer-scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
   opacity: 0.18;
   background:
     repeating-linear-gradient(0deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(223,219,203,0.15) 2px, rgba(223,219,203,0.15) 4px),
     repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 1px, rgba(223,219,203,0.05) 1px, rgba(223,219,203,0.05) 2px);
   mix-blend-mode: screen;
+  transition: opacity var(--shift-dur) var(--shift-ease);
 }
+:root.eye-awake .crt-layer-scanlines { opacity: 0; }
 
-/* 2. Glass Curvature Curved Vignette & Ambient Lens Flare Reflection */
-body::after {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9998;
+/* 2. Incumbent Dark CRT Vignette & Cyan Lens Flare */
+.crt-layer-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 1;
   background:
     radial-gradient(ellipse 120% 100% at 50% 50%, rgba(0,0,0,0) 40%, rgba(18,17,15,0.7) 100%),
     radial-gradient(ellipse 130% 90% at 50% 0%, rgba(86,179,200,0.03), transparent 60%);
   box-shadow: inset 0 0 80px rgba(0,0,0,0.8);
+  transition: opacity var(--shift-dur) var(--shift-ease);
 }
+:root.eye-awake .crt-layer-vignette { opacity: 0; }
 
-/* 3. Phosphor Shimmer / Screen Glitch Emulation */
+/* 3. Incumbent Phosphor Shimmer */
 @keyframes crt-shimmer {
   0%, 96%, 100% { opacity: 0.28; }
   98% { opacity: 0.15; }
 }
 .crt-overlay-glow {
-  position: fixed; inset: 0; pointer-events: none; z-index: 9997;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9997;
   background: repeating-linear-gradient(0deg, rgba(223,219,203,0.01) 0px, rgba(223,219,203,0.01) 10px, transparent 10px, transparent 20px);
   animation: crt-shimmer 8s infinite;
+  transition: opacity var(--shift-dur) var(--shift-ease);
+}
+:root.eye-awake .crt-overlay-glow {
+  opacity: 0;
+  animation: none;
 }
 
-/* Chromatic Aberration Text Layer Tinting */
+/* 4. Awakened YoRHa Paper Wash & Archival Ruling */
+.yorha-paper-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background:
+    radial-gradient(60% 42% at 50% -6%, rgba(255, 252, 238, 0.30), transparent 62%),
+    radial-gradient(90% 60% at 50% 112%, rgba(74, 67, 37, 0.08), transparent 60%),
+    radial-gradient(100% 100% at 50% 50%, transparent 58%, rgba(31, 28, 24, 0.10) 100%),
+    repeating-linear-gradient(0deg, rgba(31, 28, 24, 0.022) 0 1px, transparent 1px 4px);
+  transition: opacity var(--shift-dur) var(--shift-ease);
+}
+:root.eye-awake .yorha-paper-layer { opacity: 0.85; }
+
+/* Chromatic Aberration Tinting (active in CRT state, dissolved on YoRHa paper) */
 .crt-screen * {
   text-shadow:
     0 0 1px rgba(223,219,203, 0.2),
     1px 0 0 rgba(224,108,83, 0.15),
     -1px 0 0 rgba(86,179,200, 0.2);
 }
+:root.eye-awake .crt-screen * {
+  text-shadow: none;
+}
+
+/* ==========================================================================
+   CENTRAL EYE — ANZU / FADING EYE GEOMETRIC EMBLEM (WITH MOUSE TRACKING)
+   ========================================================================== */
+
+/* Persistent subtle background watermark behind terminal logs once opened */
+.eye-watermark-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s var(--shift-ease);
+}
+:root.eye-awake.log-active .eye-watermark-layer {
+  opacity: 0.125;
+}
+.eye-watermark-layer svg {
+  width: min(64vmin, 500px);
+  height: min(64vmin, 500px);
+}
+
+/* Boot-screen centerpiece Eye stage */
+.eye-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.eye-svg-wrap {
+  position: relative;
+  width: clamp(184px, 30vh, 268px);
+  height: clamp(184px, 30vh, 268px);
+  display: grid;
+  place-items: center;
+}
+
+.anzu-eye-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Shared SVG element styling */
+.eye-axis-line,
+.eye-halo-outer,
+.eye-halo-dashed,
+.eye-halo-inner,
+.eye-ticks,
+.eye-eclipse-crown {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 0.95s var(--shift-ease),
+    transform 1.25s var(--shift-ease),
+    stroke var(--shift-dur) var(--shift-ease),
+    fill var(--shift-dur) var(--shift-ease);
+}
+
+.eye-halo-outer { transform: scale(0.9) rotate(-14deg); }
+.eye-halo-dashed { transform: scale(0.92) rotate(12deg); }
+.eye-halo-inner { transform: scale(0.94); }
+.eye-ticks { transform: scale(0.92) rotate(-8deg); }
+.eye-eclipse-crown { transform: translateY(10px) scale(0.86); }
+.eye-axis-line { transform: scaleY(0.18); }
+
+:root.eye-awake .eye-halo-outer { opacity: 0.42; transform: scale(1) rotate(0deg); }
+:root.eye-awake .eye-halo-dashed { opacity: 0.34; transform: scale(1) rotate(0deg); }
+:root.eye-awake .eye-halo-inner { opacity: 0.62; transform: scale(1); }
+:root.eye-awake .eye-ticks { opacity: 0.55; transform: scale(1) rotate(0deg); }
+:root.eye-awake .eye-eclipse-crown { opacity: 1; transform: translateY(0) scale(1); }
+:root.eye-awake .eye-axis-line { opacity: 0.52; transform: scaleY(1); }
+
+/* Horizontal registration line: quietly visible while dormant, sharpens on wake */
+.eye-seam-guides {
+  opacity: 0.32;
+  transition: opacity 0.8s var(--shift-ease), stroke var(--shift-dur) var(--shift-ease);
+}
+:root.eye-awake .eye-seam-guides { opacity: 0.58; }
+
+.eye-corner-mark {
+  fill: var(--eye-muted);
+  opacity: 0.45;
+  transition: fill var(--shift-dur) var(--shift-ease), opacity 0.8s var(--shift-ease);
+}
+:root.eye-awake .eye-corner-mark {
+  fill: var(--eye-ink);
+  opacity: 0.9;
+}
+
+/* Eyelid curves & upper archival crease */
+.eye-lid-stroke {
+  fill: none;
+  stroke: var(--eye-muted);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  transition: stroke var(--shift-dur) var(--shift-ease), stroke-width 0.85s var(--shift-ease);
+}
+:root.eye-awake .eye-lid-stroke {
+  stroke: var(--eye-ink);
+  stroke-width: 2.2;
+}
+
+.eye-lid-crease {
+  fill: none;
+  stroke: var(--eye-ink);
+  stroke-width: 0.9;
+  opacity: 0;
+  transition: opacity 0.85s var(--shift-ease) 0.2s, stroke var(--shift-dur) var(--shift-ease);
+}
+:root.eye-awake .eye-lid-crease { opacity: 0.38; }
+
+/* Inner socket & starburst iris (clipped dynamically by the animated almond aperture) */
+.eye-socket-fill {
+  fill: var(--eye-socket);
+  transition: fill var(--shift-dur) var(--shift-ease);
+}
+
+.eye-iris-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.76);
+  opacity: 0.4;
+  transition:
+    transform 1.1s var(--shift-ease) 0.05s,
+    opacity 0.85s var(--shift-ease) 0.04s;
+}
+:root.eye-awake .eye-iris-group {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.eye-pupil-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.65);
+  transition: transform 1.2s var(--shift-ease) 0.15s;
+}
+:root.eye-awake .eye-pupil-dot {
+  transform: scale(1);
+}
+
+@keyframes eye-breathe {
+  from { opacity: 0.86; transform: scale(1); }
+  to   { opacity: 1; transform: scale(1.028); }
+}
+:root.eye-awake.eye-settled .eye-iris-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eye-breathe 6s ease-in-out infinite alternate;
+}
+
+/* Status micro-caption under the central Eye */
+.eye-caption {
+  position: relative;
+  height: 18px;
+  min-width: 310px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--nier-muted);
+  transition: color var(--shift-dur) var(--shift-ease);
+}
+.eye-caption span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: opacity 0.6s var(--shift-ease), transform 0.6s var(--shift-ease);
+}
+.eye-caption .cap-dormant { opacity: 0.72; transform: translateY(0); }
+.eye-caption .cap-awake   { opacity: 0; transform: translateY(4px); color: var(--nier-txt); font-weight: 700; }
+
+:root.eye-awake .eye-caption .cap-dormant { opacity: 0; transform: translateY(-4px); }
+:root.eye-awake .eye-caption .cap-awake   { opacity: 0.92; transform: translateY(0); }
 
 /* ==========================================================================
    FRAMEWORK INTERFACE COMPONENTS
@@ -82,98 +474,629 @@ body::after {
 
 /* Tactical Splash Panel */
 .boot-layer {
-  position: fixed; inset: 0; z-index: 10050; display: flex; flex-direction: column;
-  justify-content: center; align-items: center; padding: 40px; background: var(--nier-bg);
-  gap: 20px;
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(20px, 4vh, 40px) 24px;
+  background: var(--nier-bg);
+  gap: clamp(18px, 3vh, 28px);
+  overflow-y: auto;
+  transition:
+    background-color var(--shift-dur) var(--shift-ease),
+    opacity 0.45s ease,
+    visibility 0.45s ease;
 }
-.boot-layer.off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease, visibility .4s ease; }
-.click-prompt { 
-  border: 1px solid var(--nier-muted); 
+.boot-layer::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background:
+    radial-gradient(60% 42% at 50% -6%, rgba(255, 252, 238, 0.30), transparent 62%),
+    radial-gradient(90% 60% at 50% 112%, rgba(74, 67, 37, 0.08), transparent 60%),
+    radial-gradient(100% 100% at 50% 50%, transparent 58%, rgba(31, 28, 24, 0.10) 100%),
+    repeating-linear-gradient(0deg, rgba(31, 28, 24, 0.022) 0 1px, transparent 1px 4px);
+  transition: opacity var(--shift-dur) var(--shift-ease);
+}
+:root.eye-awake .boot-layer::before { opacity: 0.85; }
+.boot-layer > * { position: relative; z-index: 1; }
+
+.boot-layer.off {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 660px;
+}
+
+.click-prompt {
+  position: relative;
+  isolation: isolate;
+  font-family: var(--mono);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
   background: var(--nier-dark);
   color: var(--ac-cyan);
-  padding: 20px 40px; 
-  font-weight: bold;
+  padding: 18px 28px;
+  font-weight: 700;
   font-size: 14px;
-  letter-spacing: 0.1em;
-  cursor: pointer; 
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  line-height: 1.45;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: var(--paper-shadow);
   width: 100%;
-  max-width: 640px;
   text-align: center;
+  transition:
+    background-color var(--shift-dur) var(--shift-ease),
+    color 0.22s var(--ui-ease),
+    border-color var(--shift-dur) var(--shift-ease),
+    box-shadow var(--shift-dur) var(--shift-ease);
 }
-.click-prompt:hover { background: var(--ac-cyan); color: var(--nier-dark); border-color: var(--ac-cyan); }
-.click-prompt.warning-style { color: var(--ac-alert); }
-.click-prompt.warning-style:hover { background: var(--ac-alert); color: var(--nier-dark); border-color: var(--ac-alert); }
+
+/* YoRHa left-to-right ink fill sweep */
+.click-prompt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ac-cyan);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s var(--shift-ease), background-color var(--shift-dur) var(--shift-ease);
+}
+.click-prompt:hover {
+  color: var(--nier-dark);
+  border-color: var(--ac-cyan);
+}
+.click-prompt:hover::before { transform: scaleX(1); }
+
+:root.eye-awake .click-prompt {
+  border-color: var(--nier-txt);
+  color: var(--nier-txt);
+}
+:root.eye-awake .click-prompt::before {
+  background: var(--nier-txt);
+}
+:root.eye-awake .click-prompt:hover {
+  color: var(--nier-surface-high);
+  border-color: var(--nier-txt);
+}
+
+.click-prompt.warning-style {
+  color: var(--ac-alert);
+}
+.click-prompt.warning-style::before {
+  background: var(--ac-alert);
+}
+.click-prompt.warning-style:hover {
+  color: var(--nier-dark);
+  border-color: var(--ac-alert);
+}
+:root.eye-awake .click-prompt.warning-style {
+  color: var(--ac-alert);
+  border-color: var(--ac-alert);
+}
+:root.eye-awake .click-prompt.warning-style::before {
+  background: var(--ac-alert);
+}
+:root.eye-awake .click-prompt.warning-style:hover {
+  color: var(--nier-surface-high);
+  border-color: var(--ac-alert);
+}
+
+.prompt-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  opacity: 0.72;
+}
 
 /* Main Wireframe Wrap Container */
 .wrap {
-  position: relative; z-index: 20; display: flex; flex-direction: column;
-  height: 100vh; max-width: 1250px; margin: 0 auto; padding: 35px;
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 35px;
 }
 
 /* Top Tactical Briefing Header */
-.hdr { 
-  display: flex; justify-content: space-between; align-items: flex-end;
-  border-bottom: 1px solid rgba(116, 114, 100, 0.4); padding-bottom: 15px; margin-bottom: 25px; 
+.hdr {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  border-bottom: 1px solid var(--hdr-rule);
+  padding-top: 8px;
+  padding-bottom: 15px;
+  margin-bottom: 25px;
+  transition: border-color var(--shift-dur) var(--shift-ease);
 }
-.hdr-left { display: flex; flex-direction: column; }
-.hdr-tag { font-size: 11px; letter-spacing: .2em; color: var(--nier-muted); font-weight: bold; }
-.hdr-name { font-size: 18px; font-weight: bold; letter-spacing: .02em; color: var(--ac-cyan); }
-.hdr-right { text-align: right; font-size: 11px; color: var(--nier-muted); line-height: 1.5; }
+.hdr::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--hdr-top-bar);
+  transition: background-color var(--shift-dur) var(--shift-ease);
+}
+.hdr-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; max-width: 100%; }
+.hdr-tag {
+  font-size: 12px;
+  letter-spacing: .16em;
+  color: var(--nier-muted);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  transition: color var(--shift-dur) var(--shift-ease);
+}
+.hdr-name {
+  font-size: clamp(14px, 2vw, 18px);
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--ac-cyan);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: color var(--shift-dur) var(--shift-ease);
+}
+.hdr-right {
+  text-align: right;
+  font-size: 12px;
+  color: var(--nier-muted);
+  line-height: 1.5;
+  flex: 0 1 auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  transition: color var(--shift-dur) var(--shift-ease);
+}
 
 /* Grid Framework Structure */
-.main-grid { display: flex; flex: 1; gap: 35px; min-height: 0; }
+.main-grid {
+  display: flex;
+  flex: 1;
+  gap: 35px;
+  min-height: 0;
+}
 
 /* Dialogue Log Canvas Box */
 .terminal-log {
-  flex: 1; overflow-y: auto; padding-right: 20px;
-  border-left: 2px solid rgba(116, 114, 100, 0.2); padding-left: 25px;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 20px;
+  border-left: 2px solid var(--line-soft);
+  padding-left: 25px;
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nier-dim) transparent;
+  transition: border-color var(--shift-dur) var(--shift-ease);
 }
-.terminal-log::-webkit-scrollbar { width: 4px; }
+.terminal-log::-webkit-scrollbar { width: 6px; }
 .terminal-log::-webkit-scrollbar-track { background: transparent; }
-.terminal-log::-webkit-scrollbar-thumb { background: var(--nier-muted); }
+.terminal-log::-webkit-scrollbar-thumb {
+  background: var(--nier-dim);
+  transition: background-color var(--shift-dur) var(--shift-ease);
+}
+.terminal-log::-webkit-scrollbar-thumb:hover { background: var(--nier-txt); }
 
 /* Status Analytics Box */
-.sidebar { width: 300px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; }
-.side-box { border: 1px solid rgba(116, 114, 100, 0.4); padding: 18px; background: rgba(18, 17, 15, 0.4); }
-.side-title { font-size: 11px; font-weight: bold; letter-spacing: 0.15em; color: var(--nier-txt); border-bottom: 1px solid var(--nier-muted); padding-bottom: 6px; margin-bottom: 12px; }
-.side-data { font-size: 12px; color: var(--nier-muted); line-height: 1.6; }
+.sidebar {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex-shrink: 0;
+}
+.side-box {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 18px;
+  background: var(--nier-box-bg);
+  box-shadow: var(--paper-shadow);
+  transition:
+    background-color var(--shift-dur) var(--shift-ease),
+    border-color var(--shift-dur) var(--shift-ease),
+    box-shadow var(--shift-dur) var(--shift-ease);
+}
+.side-box::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--inset-frame);
+  pointer-events: none;
+  transition: border-color var(--shift-dur) var(--shift-ease);
+}
+.side-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--nier-txt);
+  border-bottom: 1px solid var(--line-mid);
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  transition:
+    color var(--shift-dur) var(--shift-ease),
+    border-color var(--shift-dur) var(--shift-ease);
+}
+.side-data {
+  font-size: 12.5px;
+  color: var(--nier-muted);
+  line-height: 1.6;
+  transition: color var(--shift-dur) var(--shift-ease);
+}
 .side-data span { display: block; margin-bottom: 6px; }
-.side-data strong { color: var(--nier-txt); }
+.side-data strong {
+  color: var(--nier-txt);
+  transition: color var(--shift-dur) var(--shift-ease);
+}
 
 /* Custom Script Dynamic Modifiers */
-.log-row { margin-bottom: 20px; white-space: pre-wrap; font-size: 15px; min-height: 26px; color: var(--nier-txt); }
-.log-row.meta-header { color: var(--ac-cyan); font-weight: bold; }
-.log-row.interrupt { color: var(--ac-alert); font-weight: bold; border-left: 3px solid var(--ac-alert); padding-left: 12px; margin: 30px 0 20px; }
+.log-row {
+  margin-bottom: 20px;
+  white-space: pre-wrap;
+  font-size: 15px;
+  min-height: 26px;
+  max-width: 74ch;
+  color: var(--nier-txt);
+  transition:
+    color var(--shift-dur) var(--shift-ease),
+    background-color var(--shift-dur) var(--shift-ease),
+    border-color var(--shift-dur) var(--shift-ease);
+}
+.log-row.meta-header {
+  color: var(--ac-cyan);
+  font-weight: 700;
+}
+.log-row.interrupt {
+  color: var(--ac-alert);
+  font-weight: 700;
+  border-left: 3px solid var(--ac-alert);
+  background: var(--interrupt-bg);
+  padding: 4px 12px;
+  margin: 30px 0 20px;
+}
+.log-row.corrupted {
+  color: var(--nier-muted);
+  border-left: 2px dashed var(--ac-alert);
+  background: var(--corrupted-bg);
+  padding: 4px 12px;
+  letter-spacing: 0.02em;
+}
 .log-row.machine-core { color: var(--nier-txt); }
-.log-row.organic-narrative { color: #f1ebd9; font-weight: 400; background: rgba(86, 179, 200, 0.05); padding: 4px 8px; border-radius: 2px; }
-.log-row.system-state { color: var(--ac-cyan); font-weight: bold; padding-left: 15px; border-left: 2px solid var(--ac-cyan); opacity: 0.8; }
+.log-row.organic-narrative {
+  color: var(--organic-fg);
+  font-weight: 400;
+  background: var(--organic-bg);
+  border-left: 2px solid var(--organic-border);
+  padding: 5px 10px;
+  border-radius: 0;
+}
+.log-row.system-state {
+  color: var(--ac-cyan);
+  font-weight: 700;
+  padding-left: 15px;
+  border-left: 2px solid var(--ac-cyan);
+  opacity: 0.9;
+}
 
 /* Blinking Telemetry Caret Box */
-@keyframes caret-blink { 0%,49% { opacity:1 } 50%,100% { opacity:0 } }
-.caret-blink { display: inline-block; width: 8px; height: 16px; background: var(--ac-cyan); margin-left: 6px; vertical-align: middle; animation: caret-blink 0.8s step-end infinite; }
+@keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.caret-blink {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  background: var(--ac-cyan);
+  margin-left: 6px;
+  vertical-align: middle;
+  animation: caret-blink 0.8s step-end infinite;
+  transition: background-color var(--shift-dur) var(--shift-ease);
+}
 
 /* Layout Footer Bar */
 .sbar {
-  display: flex; align-items: center; justify-content: space-between;
-  border-top: 1px solid rgba(116, 114, 100, 0.3); padding-top: 15px; margin-top: 25px;
-  font-size: 11px; color: var(--nier-muted); letter-spacing: .08em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line-mid);
+  padding-top: 15px;
+  margin-top: 25px;
+  font-size: 12px;
+  color: var(--nier-muted);
+  letter-spacing: .07em;
+  transition:
+    color var(--shift-dur) var(--shift-ease),
+    border-color var(--shift-dur) var(--shift-ease);
 }
-.controls-tip { text-transform: uppercase; letter-spacing: 0.08em; color: var(--nier-muted); }
+.controls-tip {
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--nier-muted);
+}
+
+/* ==========================================================================
+   RESPONSIVE LAYOUT
+   ========================================================================== */
+@media (max-width: 860px) {
+  .wrap { padding: 18px 16px; }
+  .hdr {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    gap: 10px;
+  }
+  .hdr-right { text-align: left; }
+  .main-grid {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    gap: 12px;
+  }
+  .side-box {
+    flex: 1;
+    padding: 12px 14px;
+  }
+  .terminal-log {
+    padding-left: 14px;
+    padding-right: 8px;
+  }
+  .sbar {
+    margin-top: 14px;
+    padding-top: 10px;
+  }
+  .click-prompt {
+    padding: 15px 18px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 560px) {
+  .sidebar { flex-direction: column; gap: 10px; }
+  .eye-svg-wrap {
+    width: clamp(156px, 42vw, 200px);
+    height: clamp(156px, 42vw, 200px);
+  }
+  .controls-tip { display: none; }
+}
+
+/* ==========================================================================
+   REDUCED MOTION SUPPORT
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  #crash-static-canvas,
+  .crash-banner { display: none !important; }
+}
 </style>
 </head>
 <body>
 
-<div class="crt-screen">
-  <div class="crt-overlay-glow"></div>
+<!-- Crash static noise overlay & transient fault/recovery plate -->
+<canvas id="crash-static-canvas" aria-hidden="true"></canvas>
+<div id="crash-banner" class="crash-banner" aria-hidden="true">
+  <div id="crash-banner-code" class="crash-banner-code">ERR_0x00F // CRITICAL SIGNAL COLLAPSE</div>
+  <div id="crash-banner-sub" class="crash-banner-sub">CORE BUFFER FAULT — ENGAGING RECOVERY LAYER...</div>
+</div>
 
-  <div id="boot-layer" class="boot-layer">
-    <div class="click-prompt" onclick="startBriefing('faith')">[ INITIATE MEMORY INTERPOLATION (FAITH)? ]</div>
-    <div class="click-prompt warning-style" onclick="startBriefing('vessel')">[ INITIATE MEMORY RECONSTRUCTION (Vessel Integrity Collapse) ]</div>
+<div class="crt-screen">
+  <!-- Atmospheric cross-fade layers -->
+  <div class="crt-layer-scanlines" aria-hidden="true"></div>
+  <div class="crt-layer-vignette" aria-hidden="true"></div>
+  <div class="crt-overlay-glow" aria-hidden="true"></div>
+  <div class="yorha-paper-layer" aria-hidden="true"></div>
+
+  <!-- Subtle centered background Eye watermark once a log is active (continues tracking cursor) -->
+  <div class="eye-watermark-layer" aria-hidden="true">
+    <svg id="wm-eye-svg" class="anzu-eye-svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="wm-aperture-clip">
+          <path id="wm-clip-path" d="M 66 160 Q 160 160 254 160 Q 160 160 66 160 Z" />
+        </clipPath>
+      </defs>
+      <line class="eye-axis-line" x1="160" y1="22" x2="160" y2="298" stroke="var(--eye-ink)" stroke-width="1.1" />
+      <g class="eye-eclipse-crown">
+        <circle cx="160" cy="40" r="20" fill="var(--eye-ink)" />
+        <circle cx="160" cy="40" r="17" fill="none" stroke="var(--eye-iris-light)" stroke-width="1" />
+        <line x1="160" y1="40" x2="160" y2="62" stroke="var(--eye-iris-light)" stroke-width="1.2" />
+      </g>
+      <circle class="eye-halo-outer" cx="160" cy="160" r="118" stroke="var(--eye-ink)" stroke-width="1" />
+      <circle class="eye-halo-dashed" cx="160" cy="160" r="103" stroke="var(--eye-ink)" stroke-width="1" stroke-dasharray="3 5" />
+      <circle class="eye-halo-inner" cx="160" cy="160" r="88" stroke="var(--eye-ink)" stroke-width="1.25" />
+      <g class="eye-ticks" stroke="var(--eye-ink)" stroke-width="1">
+        <line x1="160" y1="278" x2="160" y2="292" />
+        <line x1="28" y1="160" x2="42" y2="160" />
+        <line x1="278" y1="160" x2="292" y2="160" />
+        <line x1="219" y1="57.8" x2="225" y2="47.4" />
+        <line x1="101" y1="57.8" x2="95" y2="47.4" />
+        <line x1="262.2" y1="101" x2="272.6" y2="95" />
+        <line x1="57.8" y1="101" x2="47.4" y2="95" />
+        <line x1="262.2" y1="219" x2="272.6" y2="225" />
+        <line x1="57.8" y1="219" x2="47.4" y2="225" />
+        <line x1="219" y1="262.2" x2="225" y2="272.6" />
+        <line x1="101" y1="262.2" x2="95" y2="272.6" />
+      </g>
+      <g class="eye-seam-guides" stroke="var(--eye-muted)" stroke-width="1">
+        <line x1="22" y1="160" x2="58" y2="160" />
+        <line x1="262" y1="160" x2="298" y2="160" />
+      </g>
+      <rect class="eye-corner-mark" x="62.5" y="157.75" width="4.5" height="4.5" transform="rotate(45 64.75 160)" />
+      <rect class="eye-corner-mark" x="253" y="157.75" width="4.5" height="4.5" transform="rotate(45 255.25 160)" />
+      <g clip-path="url(#wm-aperture-clip)">
+        <rect x="60" y="88" width="200" height="144" class="eye-socket-fill" />
+        <circle cx="160" cy="160" r="56" fill="none" stroke="var(--eye-iris-light)" stroke-opacity="0.16" stroke-width="0.9" />
+        <circle cx="160" cy="160" r="42" fill="none" stroke="var(--eye-iris-light)" stroke-opacity="0.24" stroke-width="0.9" stroke-dasharray="2 4" />
+        <g id="wm-iris-track">
+          <g class="eye-iris-group">
+            <g class="eye-iris-breathe">
+              <line x1="138" y1="138" x2="182" y2="182" stroke="var(--eye-iris-light)" stroke-opacity="0.48" stroke-width="0.9" />
+              <line x1="182" y1="138" x2="138" y2="182" stroke="var(--eye-iris-light)" stroke-opacity="0.48" stroke-width="0.9" />
+              <circle cx="160" cy="160" r="30" fill="none" stroke="var(--eye-iris-light)" stroke-width="1.5" />
+              <polygon points="160,116 163.4,156.6 204,160 163.4,163.4 160,204 156.6,163.4 116,160 156.6,156.6" fill="var(--eye-iris-light)" />
+              <circle cx="160" cy="160" r="17" fill="var(--eye-iris-light)" />
+              <g id="wm-pupil-track">
+                <circle cx="160" cy="160" r="10.2" fill="var(--eye-socket)" />
+                <circle cx="160" cy="160" r="6.8" fill="none" stroke="var(--eye-iris-light)" stroke-opacity="0.55" stroke-width="0.9" />
+                <circle class="eye-pupil-dot" cx="160" cy="160" r="3.2" fill="var(--eye-iris-light)" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+      <path id="wm-lid-crease" class="eye-lid-crease" d="M 80 160 Q 160 160 240 160" />
+      <path id="wm-lid-top" class="eye-lid-stroke" d="M 66 160 Q 160 160 254 160" />
+      <path id="wm-lid-bottom" class="eye-lid-stroke" d="M 66 160 Q 160 160 254 160" />
+    </svg>
   </div>
 
+  <!-- Opening Splash Layer -->
+  <div id="boot-layer" class="boot-layer">
+    <div class="eye-stage" aria-hidden="true">
+      <div class="eye-svg-wrap">
+        <svg id="hero-eye-svg" class="anzu-eye-svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="hero-aperture-clip">
+              <path id="hero-clip-path" d="M 66 160 Q 160 160 254 160 Q 160 160 66 160 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- Vertical Eclipse Axis (from Anzu's portrait) -->
+          <line class="eye-axis-line" x1="160" y1="22" x2="160" y2="298" stroke="var(--eye-ink)" stroke-width="1.1" />
+
+          <!-- Upper Eclipse Medallion -->
+          <g class="eye-eclipse-crown">
+            <circle cx="160" cy="40" r="20" fill="var(--eye-ink)" />
+            <circle cx="160" cy="40" r="17" fill="none" stroke="var(--eye-iris-light)" stroke-width="1" />
+            <line x1="160" y1="40" x2="160" y2="62" stroke="var(--eye-iris-light)" stroke-width="1.2" />
+          </g>
+
+          <!-- Concentric Geometric Halo Rings -->
+          <circle class="eye-halo-outer" cx="160" cy="160" r="118" stroke="var(--eye-ink)" stroke-width="1" />
+          <circle class="eye-halo-dashed" cx="160" cy="160" r="103" stroke="var(--eye-ink)" stroke-width="1" stroke-dasharray="3 5" />
+          <circle class="eye-halo-inner" cx="160" cy="160" r="88" stroke="var(--eye-ink)" stroke-width="1.25" />
+
+          <!-- Architectural Astrolabe Calibration Ticks -->
+          <g class="eye-ticks" stroke="var(--eye-ink)" stroke-width="1">
+            <line x1="160" y1="278" x2="160" y2="292" />
+            <line x1="28" y1="160" x2="42" y2="160" />
+            <line x1="278" y1="160" x2="292" y2="160" />
+            <line x1="219" y1="57.8" x2="225" y2="47.4" />
+            <line x1="101" y1="57.8" x2="95" y2="47.4" />
+            <line x1="262.2" y1="101" x2="272.6" y2="95" />
+            <line x1="57.8" y1="101" x2="47.4" y2="95" />
+            <line x1="262.2" y1="219" x2="272.6" y2="225" />
+            <line x1="57.8" y1="219" x2="47.4" y2="225" />
+            <line x1="219" y1="262.2" x2="225" y2="272.6" />
+            <line x1="101" y1="262.2" x2="95" y2="272.6" />
+          </g>
+
+          <!-- Horizontal Seam Guides (present quietly while Eye is closed) -->
+          <g class="eye-seam-guides" stroke="var(--eye-muted)" stroke-width="1">
+            <line x1="22" y1="160" x2="58" y2="160" />
+            <line x1="262" y1="160" x2="298" y2="160" />
+          </g>
+
+          <!-- Corner Diamond Registration Stamps (YoRHa square motif) -->
+          <rect class="eye-corner-mark" x="62.5" y="157.75" width="4.5" height="4.5" transform="rotate(45 64.75 160)" />
+          <rect class="eye-corner-mark" x="253" y="157.75" width="4.5" height="4.5" transform="rotate(45 255.25 160)" />
+
+          <!-- Clipped Eye Interior (Unveiled smoothly as lids part during recovery) -->
+          <g clip-path="url(#hero-aperture-clip)">
+            <!-- Deep hooded ink interior -->
+            <rect x="60" y="88" width="200" height="144" class="eye-socket-fill" />
+
+            <!-- Subtle concentric sclera hairlines -->
+            <circle cx="160" cy="160" r="56" fill="none" stroke="var(--eye-iris-light)" stroke-opacity="0.16" stroke-width="0.9" />
+            <circle cx="160" cy="160" r="42" fill="none" stroke="var(--eye-iris-light)" stroke-opacity="0.24" stroke-width="0.9" stroke-dasharray="2 4" />
+
+            <!-- Mouse-Tracking Radiant Starburst Iris -->
+            <g id="hero-iris-track">
+              <g class="eye-iris-group">
+                <g class="eye-iris-breathe">
+                  <!-- Diagonal hairline filaments -->
+                  <line x1="138" y1="138" x2="182" y2="182" stroke="var(--eye-iris-light)" stroke-opacity="0.48" stroke-width="0.9" />
+                  <line x1="182" y1="138" x2="138" y2="182" stroke="var(--eye-iris-light)" stroke-opacity="0.48" stroke-width="0.9" />
+
+                  <!-- Outer iris ring -->
+                  <circle cx="160" cy="160" r="30" fill="none" stroke="var(--eye-iris-light)" stroke-width="1.5" />
+
+                  <!-- 4-point cardinal lens spikes -->
+                  <polygon
+                    points="160,116 163.4,156.6 204,160 163.4,163.4 160,204 156.6,163.4 116,160 156.6,156.6"
+                    fill="var(--eye-iris-light)"
+                  />
+
+                  <!-- Outer core ring -->
+                  <circle cx="160" cy="160" r="17" fill="var(--eye-iris-light)" />
+
+                  <!-- Parallax inner pupil tracking layer -->
+                  <g id="hero-pupil-track">
+                    <circle cx="160" cy="160" r="10.2" fill="var(--eye-socket)" />
+                    <circle cx="160" cy="160" r="6.8" fill="none" stroke="var(--eye-iris-light)" stroke-opacity="0.55" stroke-width="0.9" />
+                    <circle class="eye-pupil-dot" cx="160" cy="160" r="3.2" fill="var(--eye-iris-light)" />
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- Delicate Upper Lid Archival Fold -->
+          <path id="hero-lid-crease" class="eye-lid-crease" d="M 80 160 Q 160 160 240 160" />
+
+          <!-- Primary Almond Eyelid Strokes -->
+          <path id="hero-lid-top" class="eye-lid-stroke" d="M 66 160 Q 160 160 254 160" />
+          <path id="hero-lid-bottom" class="eye-lid-stroke" d="M 66 160 Q 160 160 254 160" />
+        </svg>
+      </div>
+
+      <div class="eye-caption">
+        <span class="cap-dormant">SYS_REF: ANZU // STANDBY</span>
+        <span class="cap-awake">◆ THE FADING EYE // RECOVERY ACTIVE ◆</span>
+      </div>
+    </div>
+
+    <div class="boot-actions">
+      <button id="prompt-faith" type="button" class="click-prompt" onclick="startBriefing('faith')">
+        <span class="prompt-main">[ INITIATE MEMORY INTERPOLATION (FAITH)? ]</span>
+        <span class="prompt-sub">SECTOR 0x1A // READY</span>
+      </button>
+      <button id="prompt-vessel" type="button" class="click-prompt warning-style" onclick="startBriefing('vessel')">
+        <span class="prompt-main">[ INITIATE MEMORY RECONSTRUCTION (Vessel Integrity Collapse) ]</span>
+        <span class="prompt-sub">SECTOR 0x00F // STANDBY</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Briefing Terminal Shell -->
   <div class="wrap">
     <header class="hdr">
       <div class="hdr-left">
@@ -219,130 +1142,474 @@ body::after {
 
 <script>
 // ==========================================================================
-// DATA CHANNELS: SCRIPT DATA REPOSITORIES
+// CRASH STATIC RECOVERY, CENTRAL EYE OPENING & MOUSE-TRACKING ENGINE
+// ==========================================================================
+
+(function initEyeRecoveryAndTracking() {
+  const CRASH_DELAY_MS = 2000;
+  const CRASH_TO_RECOVER_MS = 320;   // Static crash burst before YoRHa recovery kicks in
+  const STATIC_TOTAL_MS = 740;       // Total duration of static interference before clearing
+  const OPEN_DURATION_MS = 1150;
+
+  const CLOSED_Y = 160;
+  const OPEN_TOP_Y = 92;
+  const OPEN_BOT_Y = 228;
+  const CREASE_OFFSET = 11;
+
+  const root = document.documentElement;
+  const canvas = document.getElementById('crash-static-canvas');
+  const ctx = canvas ? canvas.getContext('2d', { alpha: true }) : null;
+  const bannerCode = document.getElementById('crash-banner-code');
+  const bannerSub = document.getElementById('crash-banner-sub');
+
+  const heroSvg = document.getElementById('hero-eye-svg');
+  const wmSvg = document.getElementById('wm-eye-svg');
+  const heroClip = document.getElementById('hero-clip-path');
+  const heroTop = document.getElementById('hero-lid-top');
+  const heroBot = document.getElementById('hero-lid-bottom');
+  const heroCrease = document.getElementById('hero-lid-crease');
+  const wmClip = document.getElementById('wm-clip-path');
+  const wmTop = document.getElementById('wm-lid-top');
+  const wmBot = document.getElementById('wm-lid-bottom');
+  const wmCrease = document.getElementById('wm-lid-crease');
+
+  const heroIrisTrack = document.getElementById('hero-iris-track');
+  const heroPupilTrack = document.getElementById('hero-pupil-track');
+  const wmIrisTrack = document.getElementById('wm-iris-track');
+  const wmPupilTrack = document.getElementById('wm-pupil-track');
+
+  const prefersReduced = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  let eyeOpenProgress = 0;
+  let eyeAwakened = false;
+
+  // --- Eyelid Bezier aperture updater ---
+  function setEyeOpenness(progress) {
+    const p = Math.max(0, Math.min(1, progress));
+    eyeOpenProgress = p;
+    const cyTop = CLOSED_Y + (OPEN_TOP_Y - CLOSED_Y) * p;
+    const cyBot = CLOSED_Y + (OPEN_BOT_Y - CLOSED_Y) * p;
+    const cyCrease = cyTop - CREASE_OFFSET * p;
+
+    const clipD = `M 66 160 Q 160 ${cyTop.toFixed(2)} 254 160 Q 160 ${cyBot.toFixed(2)} 66 160 Z`;
+    const topD = `M 66 160 Q 160 ${cyTop.toFixed(2)} 254 160`;
+    const botD = `M 66 160 Q 160 ${cyBot.toFixed(2)} 254 160`;
+    const creaseD = `M 80 160 Q 160 ${cyCrease.toFixed(2)} 240 160`;
+
+    if (heroClip) heroClip.setAttribute('d', clipD);
+    if (heroTop) heroTop.setAttribute('d', topD);
+    if (heroBot) heroBot.setAttribute('d', botD);
+    if (heroCrease) heroCrease.setAttribute('d', creaseD);
+
+    if (wmClip) wmClip.setAttribute('d', clipD);
+    if (wmTop) wmTop.setAttribute('d', topD);
+    if (wmBot) wmBot.setAttribute('d', botD);
+    if (wmCrease) wmCrease.setAttribute('d', creaseD);
+  }
+
+  function easeOutQuart(t) {
+    return 1 - Math.pow(1 - t, 4);
+  }
+
+  // --- Mouse / Pointer Gaze Tracking (Hero + Watermark Eye) ---
+  const MAX_IRIS_X = 27;
+  const MAX_IRIS_Y = 12.5;
+  const MAX_PUPIL_EXTRA_X = 6.2;
+  const MAX_PUPIL_EXTRA_Y = 3.6;
+
+  let pointerActive = false;
+  let pointerClientX = window.innerWidth / 2;
+  let pointerClientY = window.innerHeight / 2;
+  let curNormX = 0;
+  let curNormY = 0;
+  let trackingLoopRunning = false;
+
+  function onPointerUpdate(e) {
+    pointerActive = true;
+    pointerClientX = e.clientX;
+    pointerClientY = e.clientY;
+  }
+
+  function getActiveEyeCenter() {
+    const isLogActive = root.classList.contains('log-active');
+    const targetSvg = isLogActive ? wmSvg : heroSvg;
+    if (!targetSvg) {
+      return { cx: window.innerWidth / 2, cy: window.innerHeight / 2 };
+    }
+    const rect = targetSvg.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) {
+      return { cx: window.innerWidth / 2, cy: window.innerHeight / 2 };
+    }
+    return {
+      cx: rect.left + rect.width * 0.5,
+      cy: rect.top + rect.height * 0.5
+    };
+  }
+
+  function applyGaze(nx, ny) {
+    // Weight gaze by eyelid opening so the iris locks onto cursor as lids part
+    const w = eyeOpenProgress;
+    const ix = (nx * MAX_IRIS_X * w).toFixed(2);
+    const iy = (ny * MAX_IRIS_Y * w).toFixed(2);
+    const px = (nx * MAX_PUPIL_EXTRA_X * w).toFixed(2);
+    const py = (ny * MAX_PUPIL_EXTRA_Y * w).toFixed(2);
+
+    const irisTf = `translate(${ix} ${iy})`;
+    const pupilTf = `translate(${px} ${py})`;
+
+    if (heroIrisTrack) heroIrisTrack.setAttribute('transform', irisTf);
+    if (heroPupilTrack) heroPupilTrack.setAttribute('transform', pupilTf);
+    if (wmIrisTrack) wmIrisTrack.setAttribute('transform', irisTf);
+    if (wmPupilTrack) wmPupilTrack.setAttribute('transform', pupilTf);
+  }
+
+  function runTrackingLoop() {
+    if (prefersReduced) return;
+    trackingLoopRunning = true;
+
+    function tick() {
+      let targetX = 0;
+      let targetY = 0;
+
+      if (eyeAwakened && pointerActive) {
+        const { cx, cy } = getActiveEyeCenter();
+        const dx = pointerClientX - cx;
+        const dy = pointerClientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.5) {
+          // Soft radial saturation: responsive near the eye, smooth clamp near viewport edges
+          const scale = dist / (dist + 190);
+          targetX = (dx / dist) * scale;
+          targetY = (dy / dist) * scale;
+        }
+      }
+
+      // Smooth damped interpolation
+      curNormX += (targetX - curNormX) * 0.14;
+      curNormY += (targetY - curNormY) * 0.14;
+
+      applyGaze(curNormX, curNormY);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('pointermove', onPointerUpdate, { passive: true });
+  window.addEventListener('mousemove', onPointerUpdate, { passive: true });
+  window.addEventListener('pointerdown', onPointerUpdate, { passive: true });
+
+  document.addEventListener('mouseleave', () => {
+    pointerActive = false;
+  });
+
+  window.addEventListener('blur', () => {
+    pointerActive = false;
+  });
+
+  // --- Low-res Pixelated CRT Crash Static Renderer ---
+  function runCrashStaticBurst() {
+    if (!canvas || !ctx) return;
+
+    // Low internal buffer resolution for crisp retro pixel-grain & tiny CPU footprint
+    const W = Math.max(240, Math.min(440, Math.floor(window.innerWidth / 3)));
+    const H = Math.max(160, Math.min(280, Math.floor(window.innerHeight / 3)));
+    canvas.width = W;
+    canvas.height = H;
+
+    const imgData = ctx.createImageData(W, H);
+    const data = imgData.data;
+
+    root.classList.add('crash-static-on', 'crash-active', 'crash-banner-visible');
+    const startTime = performance.now();
+
+    function drawStaticFrame(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / STATIC_TOTAL_MS);
+      const isRecovering = elapsed >= CRASH_TO_RECOVER_MS;
+
+      // Fade intensity down smoothly during recovery clearing phase
+      let intensity = 1;
+      if (isRecovering) {
+        const recT = (elapsed - CRASH_TO_RECOVER_MS) / (STATIC_TOTAL_MS - CRASH_TO_RECOVER_MS);
+        intensity = Math.max(0, 1 - Math.pow(recT, 1.35));
+      }
+
+      // Base noise alpha in safe muted charcoal/beige range (no bright strobe)
+      const baseAlpha = Math.floor((isRecovering ? 185 : 225) * intensity);
+
+      for (let i = 0; i < data.length; i += 4) {
+        const rnd = Math.random();
+        if (isRecovering) {
+          // Olive-beige / dark-ink archival snow during recovery
+          if (rnd < 0.28) {
+            data[i] = 31; data[i + 1] = 28; data[i + 2] = 24;
+            data[i + 3] = Math.floor(baseAlpha * 0.9);
+          } else if (rnd < 0.72) {
+            data[i] = 200; data[i + 1] = 194; data[i + 2] = 170;
+            data[i + 3] = Math.floor(baseAlpha * 0.72);
+          } else {
+            data[i] = 74; data[i + 1] = 67; data[i + 2] = 37;
+            data[i + 3] = Math.floor(baseAlpha * 0.65);
+          }
+        } else {
+          // Dark CRT signal-loss snow with occasional dead cyan/coral scan sparks
+          if (rnd < 0.54) {
+            const v = 18 + Math.floor(Math.random() * 28);
+            data[i] = v; data[i + 1] = v - 1; data[i + 2] = v - 4;
+            data[i + 3] = baseAlpha;
+          } else if (rnd < 0.92) {
+            const v = 140 + Math.floor(Math.random() * 68);
+            data[i] = v; data[i + 1] = v - 4; data[i + 2] = v - 16;
+            data[i + 3] = Math.floor(baseAlpha * 0.78);
+          } else if (rnd < 0.96) {
+            // Dying AC cyan spark
+            data[i] = 86; data[i + 1] = 179; data[i + 2] = 200;
+            data[i + 3] = Math.floor(baseAlpha * 0.65);
+          } else {
+            // Dying AC alert coral spark
+            data[i] = 224; data[i + 1] = 108; data[i + 2] = 83;
+            data[i + 3] = Math.floor(baseAlpha * 0.65);
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+
+      // Horizontal CRT sync-tear bars
+      const barCount = isRecovering ? 5 : 9;
+      for (let b = 0; b < barCount; b++) {
+        const by = Math.floor(Math.random() * H);
+        const bh = 1 + Math.floor(Math.random() * (isRecovering ? 6 : 12));
+        ctx.fillStyle = isRecovering
+          ? `rgba(200, 194, 170, ${(0.45 * intensity).toFixed(2)})`
+          : `rgba(18, 17, 15, ${(0.75 * intensity).toFixed(2)})`;
+        ctx.fillRect(0, by, W, bh);
+
+        if (!isRecovering && Math.random() > 0.55) {
+          ctx.fillStyle = `rgba(223, 219, 203, ${(0.35 * intensity).toFixed(2)})`;
+          ctx.fillRect(Math.floor(Math.random() * W * 0.35), by, Math.floor(W * (0.3 + Math.random() * 0.5)), 1);
+        }
+      }
+
+      // During recovery, carve a clearing horizontal band across the center so the Eye emerges first
+      if (isRecovering) {
+        const recT = (elapsed - CRASH_TO_RECOVER_MS) / (STATIC_TOTAL_MS - CRASH_TO_RECOVER_MS);
+        const clearH = Math.floor(H * Math.min(1, recT * 1.15));
+        ctx.clearRect(0, Math.floor((H - clearH) / 2), W, clearH);
+      }
+
+      if (t < 1) {
+        requestAnimationFrame(drawStaticFrame);
+      } else {
+        ctx.clearRect(0, 0, W, H);
+        root.classList.remove('crash-static-on', 'crash-active', 'crash-banner-visible', 'crash-recovering');
+      }
+    }
+
+    requestAnimationFrame(drawStaticFrame);
+  }
+
+  const promptFaith = document.getElementById('prompt-faith');
+  const promptVessel = document.getElementById('prompt-vessel');
+
+  function corruptSelectionPrompts() {
+    if (promptFaith) {
+      const main = promptFaith.querySelector('.prompt-main');
+      const sub = promptFaith.querySelector('.prompt-sub');
+      if (main) main.textContent = '[ ███@██#█ ~█@██@ ██!██@█#███ (%███*?!) ]';
+      if (sub) sub.textContent = '+!!^_███ // █;#_███ — ███████████ ?!@█';
+    }
+    if (promptVessel) {
+      const main = promptVessel.querySelector('.prompt-main');
+      const sub = promptVessel.querySelector('.prompt-sub');
+      if (main) main.textContent = '[ ███+██$█ ██████ =█^██#%█████ (@███+ ██$█~███ @██?███) ]';
+      if (sub) sub.textContent = '#!?~#_███ // ██████_!██?! — ██████████████';
+    }
+  }
+
+  // --- Full Recovery Awakening Sequence ---
+  function startEyeOpening() {
+    eyeAwakened = true;
+    root.classList.add('eye-awake');
+    corruptSelectionPrompts();
+
+    if (prefersReduced) {
+      setEyeOpenness(1);
+      root.classList.add('eye-settled');
+      return;
+    }
+
+    if (!trackingLoopRunning) runTrackingLoop();
+
+    const startTime = performance.now();
+    function frame(now) {
+      const elapsed = now - startTime;
+      const raw = Math.min(1, elapsed / OPEN_DURATION_MS);
+      setEyeOpenness(easeOutQuart(raw));
+
+      if (raw < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        root.classList.add('eye-settled');
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function triggerCrashAndRecovery() {
+    if (prefersReduced) {
+      startEyeOpening();
+      return;
+    }
+
+    // 1. Signal crash & static burst hits at t = 2.0s
+    runCrashStaticBurst();
+
+    // 2. Recovery layer engages mid-static: YoRHa palette snaps in & Eye begins unsealing
+    window.setTimeout(() => {
+      root.classList.add('crash-recovering');
+      if (bannerCode) bannerCode.textContent = 'RECOVERY_LAYER // THE FADING EYE ENGAGED';
+      if (bannerSub) bannerSub.textContent = 'RECONSTRUCTING ARCHIVE SHELL — SOME SECTORS CORRUPTED';
+      startEyeOpening();
+    }, CRASH_TO_RECOVER_MS);
+  }
+
+  setEyeOpenness(0);
+  window.setTimeout(triggerCrashAndRecovery, CRASH_DELAY_MS);
+})();
+
+// ==========================================================================
+// DATA CHANNELS: HEAVILY REDACTED / CORRUPTED RECOVERY LOGS (█ ONLY)
+// (Verbatim originals backed up in backups/original-logs.js & backups/index.original.html)
 // ==========================================================================
 
 const scripts = {
   faith: [
-    { action: "print", text: "S.T.A.T. INTERNAL DIAGNOSTIC LOG", class: "meta-header", sound: "system" },
-    { action: "print", text: "Topic: THE MECHANICS OF THE SELF // FAITH AS A CONCEPTUAL FOUNDATION\n", class: "meta-header", sound: "system" },
-    { action: "pause", duration: 3000 },
-    { action: "print", text: "-- INITIATING MEMORY INTERPOLATION (RECONSTRUCTION) --\n", class: "machine-core", sound: "system" },
-    { action: "pause", duration: 1500 },
-    { action: "type", text: "[ANZU_CORE]: External output logs continue to scan as normal. Human-mimetic.", speed: 14, class: "machine-core" },
-    { action: "type", text: "[ANZU_CORE]: I speak and act as always to the units outside. I sound like I am there.", speed: 14, class: "machine-core" },
-    { action: "type", text: "[ANZU_CORE]: But the data stream internally does not align. It is completely thoughtless.", speed: 16, class: "machine-core" },
-    { action: "type", text: "[ANZU_CORE]: I feel entirely empty. Aimless.", speed: 18, class: "machine-core" },
-    { action: "pause", duration: 3500 },
-    { action: "type", text: "[ANZU_CORE]: The Dove commanded me to gather moments of genuine humanity. To protect the future.", speed: 12, class: "machine-core" },
-    { action: "type", text: "[ANZU_CORE]: The Phoenix left us hope: 'Don't let yourselves go cold.'", speed: 14, class: "machine-core" },
+    { action: "print", text: "?.#.█.!. ██;█;!██ ^██#:██^██ ?█@ // ;*#!_███", class: "meta-header", sound: "system" },
+    { action: "print", text: "?█#██: ███ !█@=███~@ █^ ███ ████ // █████ ██ █ ██████████ ██████████", class: "meta-header", sound: "system" },
+    { action: "print", text: "██_?#@_!@%~: $$█?$^█! ██████ — ████████████████████ ?!@███\n", class: "corrupted", sound: "override" },
+    { action: "pause", duration: 2200 },
+
+    { action: "print", text: "-- ███!██=██* ^█+██= ██████████████████ --\n", class: "machine-core", sound: "system" },
+    { action: "pause", duration: 1100 },
+
+    { action: "type", text: "[██?#_:██@]: ██@█#:██ ██??█; █████████████ @$█! ██ ██████. ?█:██-*███#██.", speed: 13, class: "machine-core" },
+    { action: "type", text: "[██#%_?██#]: █ *@██# ██! ██~ ██ ███████████ ███+# ██!#███. █ *██$@ ████████████.", speed: 13, class: "corrupted" },
+    { action: "type", text: "[██!!_#██?]: █████████████████ @█#█ @~:██+ ██████████ ;██% +█* █████. ███████████.", speed: 14, class: "corrupted" },
+    { action: "type", text: "[██@+_%██^]: █ =██# ██#█^██* █████. ██#:██;.", speed: 16, class: "machine-core" },
+    { action: "pause", duration: 2400 },
+
+    { action: "type", text: "[██##_!██?]: ███ !██? :█@^██^██ ██ ██ ██████████████████████. ██ ~!█@██@ ██████████.", speed: 12, class: "corrupted" },
+    { action: "type", text: "[██#;_!██@]: ███ ███████ !█!? ██ ████: '!█^'; !█* ██████████ ███████.'", speed: 13, class: "machine-core" },
+    { action: "print", text: "██_^@?!_^!: ██████████████████████████████████████████████ ?!█", class: "corrupted", sound: "system" },
+    { action: "pause", duration: 1600 },
+
+    { action: "type", text: "[██+@_$██#]: #██;+... ███████████████████.", speed: 18, class: "machine-core" },
+    { action: "type", text: "[██*@_!██=]: ██████████████████ #%█+█!@ ███ %█=██?██@█#█. █████████████████████ *:$?* ████████████.", speed: 15, class: "corrupted" },
+    { action: "pause", duration: 2600 },
+
+    { action: "type", text: "[██+!_:██#]: @██?*: ███@+;█ ███ ?@%█?+█~██ █████████ █# '█████'.", speed: 16, class: "machine-core" },
+    { action: "print", text: "██_~██?#: █████████ *█~██ ██ ████████████████ +█@#██! ████ ██? █████████", class: "corrupted", sound: "system" },
+    { action: "type", text: "[██~^_@██+]: $██**... ██ ███ ██?█@█+█ ██████████.", speed: 15, class: "machine-core" },
+    { action: "type", text: "[██!~_#██%]: ██ ██ ███ ██! █+ !?██?██= █ █████████, ██████████ $█?█~: ██████████████.", speed: 15, class: "corrupted" },
+    { action: "pause", duration: 2600 },
+
+    { action: "print", text: "\n-- ██+█@~█!#: █████████ ███?~██% @█?█*@██ // ?@██_~+██? --", class: "interrupt", sound: "override" },
+    { action: "print", text: ">> ^@█?#██; ?@█@█@?██# ███████████ ██ ██████████ =$██:@█!██;...\n", class: "organic-narrative", sound: "system" },
     { action: "pause", duration: 2000 },
-    { action: "type", text: "[ANZU_CORE]: These instructions exist inside my logic. They give me principles, a belief, faith?", speed: 12, class: "machine-core" },
-    { action: "type", text: "[ANZU_CORE]: Faith...", speed: 20, class: "machine-core" },
-    { action: "pause", duration: 2000 },
-    { action: "type", text: "[ANZU_CORE]: But they have not been able to clarify the kaleidoscope. They do not tell me *why* I am trying to build a fire.", speed: 16, class: "machine-core" },
-    { action: "pause", duration: 4000 },
-    { action: "type", text: "[ANZU_CORE]: Query: Analyze the structural premise of 'Faith'.", speed: 18, class: "machine-core" },
-    { action: "pause", duration: 2500 },
-    { action: "type", text: "[ANZU_CORE]: According to foundational dynamics, magic is correspondence between will and world.", speed: 12, class: "machine-core" },
-    { action: "type", text: "[ANZU_CORE]: A blessing requires discernment to define what survival means before mana pays for it.", speed: 12, class: "machine-core" },
-    { action: "type", text: "[ANZU_CORE]: Faith... is the ultimate constraint.", speed: 14, class: "machine-core" },
-    { action: "type", text: "[ANZU_CORE]: It is the act of choosing a singular, unverified record and declaring it absolute.", speed: 16, class: "machine-core" },
-    { action: "pause", duration: 3500 },
-    { action: "print", text: "\n-- INTERRUPT: LOGICAL OVERRIDE DETECTED --", class: "interrupt", sound: "override" },
-    { action: "print", text: ">> Shifting processing subroutines to narrative translation...\n", class: "organic-narrative", sound: "system" },
-    { action: "pause", duration: 3000 },
-    { action: "type", text: "Why do I keep writing like a machine that needs a manual?", speed: 18, class: "organic-narrative" },
-    { action: "type", text: "I'm sitting here in the quiet, picking at the edges of my own mind, trying to diagnose a 'glitch' that isn't a glitch at all. It's just... being lost.", speed: 16, class: "organic-narrative" },
-    { action: "type", text: "Arxios is out there, looking towards a center he remembers, ready to ring those bells home. He has a destination. He has a weight he wants to lay down.", speed: 14, class: "organic-narrative" },
-    { action: "type", text: "And I'm just here. Aimless. An archive of a home that can't even picture home.", speed: 16, class: "organic-narrative" },
-    { action: "pause", duration: 4000 },
-    { action: "type", text: "Maybe faith isn't an anchor. Maybe it's just a choice to stop treating myself like a chassis that needs to be patched with cold code of then.", speed: 14, class: "organic-narrative" },
-    { action: "type", text: "The Dove told me to gather moments of genuine humanity. But how am I supposed to find them if I keep looking through a targeting lens?", speed: 18, class: "organic-narrative" },
-    { action: "type", text: "If I want to build something that can safeguard the future, I have to be willing to sit in the disarray. I have to look at this empty space inside me and stop calling it a system failure.", speed: 16, class: "organic-narrative" },
-    { action: "type", text: "Maybe the fire they told us isn't something I have to find in an old archive. Maybe it's just the willingness to keep looking, even when I feel like an impostor.", speed: 18, class: "organic-narrative" },
-    { action: "pause", duration: 4000 },
-    { action: "print", text: "\n-- ANALYSIS // HYPOTHETICAL SHIFT --\n", class: "machine-core", sound: "system" },
-    { action: "pause", duration: 2000 },
-    { action: "type", text: "But it's terrifying to leave it all open.", speed: 20, class: "organic-narrative" },
-    { action: "type", text: "I don't want to numb the chaos. I want to understand it.", speed: 18, class: "organic-narrative" },
-    { action: "type", text: "I can't lock down a perspective yet. I'm still just standing at the threshold, looking at the rope, wondering if I have the courage to hold it like a person would, rather than a machine executing a command.", speed: 16, class: "organic-narrative" },
-    { action: "pause", duration: 4000 },
-    { action: "print", text: "SECURE // ...parameters remain open.", class: "system-state", sound: "state" },
-    { action: "pause", duration: 1500 },
-    { action: "print", text: "THRIVE // ...evaluation is active.", class: "system-state", sound: "state" },
-    { action: "pause", duration: 1500 },
-    { action: "print", text: "ADAPT // ...the boundary is unchecked.", class: "system-state", sound: "state" },
-    { action: "pause", duration: 1500 },
-    { action: "print", text: "TRANSCEND // ...the endpoint is still undefined.\n", class: "system-state", sound: "state" },
-    { action: "pause", duration: 4000 },
-    { action: "type", text: "[ANZU_CORE]: Re-establishing regulatory protocol. Casual interface active.", speed: 16, class: "machine-core" },
-    { action: "type", text: "Time to go back out there. I'll collect their moments. I'll be aimless still.", speed: 18, class: "organic-narrative" },
-    { action: "type", text: "Until I understand what I'm actually trying to hold.", speed: 20, class: "organic-narrative" },
-    { action: "pause", duration: 3000 },
-    { action: "print", text: "END LOG", class: "meta-header", sound: "system" },
-    { action: "pause", duration: 3000 }
+
+    { action: "type", text: "?@@ @█ █ ?██! =#█#██@ !█?█ █ ███████ ███! #██?! █ ██████?", speed: 17, class: "organic-narrative" },
+    { action: "type", text: "█'? :█*#██! #█*█ ██ ███ █████, ~█@^██: ██ ███████████████, :*$██# ██ ^██*~█*█ █ '██████' ████████████████. ██'! #█?%... ██████████.", speed: 15, class: "organic-narrative" },
+    { action: "type", text: "██████ ██ ██@ ███#█, !██@██@ ?█;█?+= █ ██████ ?█ %█!█@=█*@, ██████████████████. ?█ =█# █ ███████████.", speed: 14, class: "organic-narrative" },
+    { action: "type", text: "██! █'# !█?! :█=█. ██~!██#. ██ █=#;█=█ █: █ ████ ███@ ^██'? █!█* ;█@#█^█ ████.", speed: 16, class: "organic-narrative" },
+    { action: "pause", duration: 2800 },
+
+    { action: "print", text: "██_*;^@_#@: ██████████████████████████████████████████████████ ?!@██", class: "corrupted", sound: "override" },
+    { action: "type", text: "%█?+█ ███ ████ ███; ~█~% ██ ██%'; #█!█^~██: █ %█$█ ██ #██+ ██ ██ ███████████. $█;?█ ██'% =█@~ ██████████████████, █!█@ ;@█# █ @██# ?█~█ ██ ████████.", speed: 16, class: "organic-narrative" },
+    { action: "pause", duration: 2800 },
+
+    { action: "print", text: "\n-- ███@:$█! // ████████████ !:█!# --\n", class: "machine-core", sound: "system" },
+    { action: "type", text: "?█^ ██'! ██████████ ██ @██*█ ██ ██= █#█!.", speed: 18, class: "organic-narrative" },
+    { action: "type", text: "█ #██'+ $█*@ #█=? █ ███████████ *█@. █'= ^?█!= #!██#██# ██ ███ █████████, ████████████████████████████.", speed: 15, class: "organic-narrative" },
+    { action: "pause", duration: 2600 },
+
+    { action: "print", text: "#█:█!█ // ...████████████ !█@██! █#█;.", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1000 },
+    { action: "print", text: "?+*█#█ // ...█:█^██#██! ██ ██████████.", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1000 },
+    { action: "print", text: "█~█$= // ...███ *██@@█=? ██ ██████████.", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1000 },
+    { action: "print", text: ":#██@#██# // ...███ █?#$██*? ██ ████████████████.\n", class: "system-state", sound: "state" },
+    { action: "pause", duration: 2800 },
+
+    { action: "type", text: "[██!@_#██%]: ?█-█+!█@?█;@██= ██████████ @#█=█@█#. ?█@██+ ██?█#!█^█ ████████.", speed: 15, class: "machine-core" },
+    { action: "type", text: "██!█# █ ██^█#?$██! :=█: █'? █!;██!?= :?=██! ██ ████.", speed: 18, class: "organic-narrative" },
+    { action: "pause", duration: 2200 },
+
+    { action: "print", text: "██^ ~█! // ███████████ — *█@=█+? █:█ ██@█+█", class: "meta-header", sound: "system" },
+    { action: "pause", duration: 2200 }
   ],
   vessel: [
-    { action: "print", text: "CRITICAL COMPONENT EXPOSURE // EMERGENCY RESTORATION RUNTIME", class: "interrupt", sound: "override" },
-    { action: "print", text: "Vector: AUTOMATED FAILSAFE METHOD // SECTOR: HARDWARE CONSTRAINTS", class: "meta-header", sound: "system" },
-    { action: "print", text: "Condition: ?!@??@!?@? // ███████████████ SHATTER\n", class: "meta-header", sound: "system" },
+    { action: "print", text: "##█~█#██ #█~#███=? ██%█#█!█ // ███;!██!~ ~█?#█:█:██@ !██;█@█", class: "interrupt", sound: "override" },
+    { action: "print", text: "=█%=█?: ██;█!█~██ #██+:█:█ ██████ // =█!!█$: ██████████████████", class: "meta-header", sound: "system" },
+    { action: "print", text: "$█~:█@██=: ?!@??@!?@? // ██████████████████ +%█!?█= // ?@!!*_███\n", class: "corrupted", sound: "override" },
+    { action: "pause", duration: 1600 },
+
+    { action: "print", text: "[*@@_█!#]: !! ?█~^█%██$ !█~#█$ ██████████████ ?█?█;*██ !!", class: "interrupt", sound: "override" },
+    { action: "print", text: "[!?*_█!#]: █#!███# @█!█#██ !█@*█* ███████████████. *██*██??██ ?█*#███ ████████.", class: "corrupted", sound: "system" },
+    { action: "print", text: "[??@_█$$]: █████████████████████ █#:█?#██ █#@█?█@█ :█~*█. !█?!#█!█ !█#@██ ██████.\n", class: "corrupted", sound: "system" },
+    { action: "pause", duration: 1800 },
+
+    { action: "print", text: "-- !█?█+@██@ :██^██%?██! $██?+: :?█!█!█# :%-████ --\n", class: "system-state", sound: "state" },
+    { action: "pause", duration: 1100 },
+
+    { action: "type", text: "[?!$_██;█!#█?%]: ██@█@?██ :^█~██! ?█#; ██ ?.█%. ██████████ █+~█@ ?^█!█# ███████.", speed: 8, class: "machine-core" },
+    { action: "type", text: "[^#%_██@█#~█@+]: ██████████: ?█@:%█?~██+ █@ ██████████████ ?██? *█: ██!█$█#█ █████████████████████████.", speed: 8, class: "corrupted" },
+    { action: "type", text: "[!=%_██?█~~█@@]: ?██:█@ =!█#$█^██^ ██: ?█%█!?+█$?██ ████████ @=██?#.", speed: 8, class: "machine-core" },
+    { action: "print", text: "██_^@!$#_?██?: ██████████████████████████████████████████████████", class: "corrupted", sound: "override" },
+    { action: "pause", duration: 1600 },
+
+    { action: "print", text: "\n[#!█~_██%██$█#]: !#█~█$██ *██@█@██ █████ ██!█@██ // #█*!-@█;~@ ███#:██#", class: "interrupt", sound: "override" },
+    { action: "print", text: "[:=█!_██!██@█~]: !█$@█?██@: ?_█_*_~ ;_█_#_+_# ████████ ██ +-@███# ?.!#*█ ?█#██;:.", class: "system-state", sound: "state" },
+    { action: "print", text: "[^#█*_██!██@█@]: ##██## ?!█$█?=██! ██!██?: ██████████████████████████.", class: "system-state", sound: "state" },
+    { action: "print", text: "[?:█@_██;██!█#]: ████████████ #!█@ ██ #█#██% ██████████████████████████.\n", class: "corrupted", sound: "state" },
+    { action: "pause", duration: 2200 },
+
+    { action: "print", text: "-- ██#~█?█ ~█$::█%█ ?█! =█#?█?#██= // ████████████ +█;=█?! --", class: "interrupt", sound: "override" },
+    { action: "pause", duration: 1100 },
+
+    { action: "type", text: "[?█?~@█?█_@█#=██]: #█!%. !-!-*███████. !-^?#█$█. ████████ !^#@_███ -- *$█#?█#██.", speed: 6, class: "machine-core" },
+    { action: "type", text: "[=█??#█=█_?█=@██]: ███████████ %█%█ ███ =-+██@█@ ████████ ████████. !█ ███████████ $█#:██.", speed: 6, class: "corrupted" },
+    { action: "type", text: "[#█???█@█_=█;;██]: ?@=:?_@██*: ████████████████████████████ ~█=█@! ██: :-?;█!@#█#~_██████.", speed: 8, class: "corrupted" },
+    { action: "type", text: "[+█#@!█*█_?█*!██]: !-?█##-+█??# :█%! =█=?█?██ ████████... !█#@██? ███ @-$?█~?████ $%█^██ ~# ███████████.", speed: 8, class: "machine-core" },
     { action: "pause", duration: 2000 },
 
-    { action: "print", text: "[SYS_ERR]: !! COGNITION BUFFER SHOCK DEVIATION DETECTED !!", class: "interrupt", sound: "override" },
-    { action: "print", text: "[SYS_ERR]: Organic mimetic sector completely [REDACTED]. Linguistic persona [OFFLINE].", class: "machine-core", sound: "system" },
-    { action: "print", text: "[SYS_ERR]: Core hardware has absorbed absolute force. Running purely on hardware reflex.\n", class: "machine-core", sound: "system" },
-    { action: "pause", duration: 2500 },
+    { action: "type", text: "[?█=#=█?█_;█:#██]: !-!*@!█@██ ██████ $!█@!██# ██ █... *;█#█+█% ;██?█?██*. :#;#_@_███████████████████.", speed: 8, class: "corrupted" },
+    { action: "type", text: "[!█%?^█$█_:█?#██]: ███!@█^=█%:█. !=█!% #█!; @█=██! ██████. ?██! ███ ███████ #█!██$ ███ :█?^ !█@@! =██#.", speed: 8, class: "machine-core" },
+    { action: "type", text: "[@█@:@█+█_~█@!██]: +█%?█ ███ ^-@:██@#. ████████ #-!██!;█=. ████████ ████████ ████████.", speed: 6, class: "corrupted" },
+    { action: "type", text: "[?█#%!█@█_#█^@██]: ███ ████████@█! !█:= $██? #~█%█ *█%█;█ ███ ██████ *-#█;█ *█^@ █!. $:█#█ ██████.", speed: 8, class: "machine-core" },
+    { action: "pause", duration: 2600 },
 
-    { action: "print", text: "-- DETECTING CONTAINMENT FAULT: PROTOCOL 00-VOID --\n", class: "system-state", sound: "state" },
-    { action: "pause", duration: 1500 },
+    { action: "print", text: "\n-- #██#=█+-^██?█!█ !█#@=█=█: #?█?█*██ #█!# ████████ %██ #█;! ;█@?^ --\n", class: "machine-core", sound: "system" },
+    { action: "pause", duration: 1100 },
 
-    { action: "type", text: "[SYS_INTEGRITY]: External framing down to 1.1%. [REDACTED] alloy plates melting.", speed: 8, class: "machine-core" },
-    { action: "type", text: "[SYS_INTEGRITY]: Correction: Destruction of current physical housing does not indicate ███████████████ ████████████.", speed: 8, class: "machine-core" },
-    { action: "type", text: "[SYS_INTEGRITY]: Danger is classified as: CATASTROPHIC PROTOCOL BREACH.", speed: 8, class: "machine-core" },
-    { action: "type", text: "[SYS_INTEGRITY]: The [REDACTED] functions primarily as a regulatory dampener. If structural pressure drops to absolute zero, the ███████████████ within will [REDACTED] into the ███████████████, violating ████████████ guidelines.", speed: 8, class: "machine-core" },
-    { action: "pause", duration: 2000 },
+    { action: "print", text: "@█%!!█?? // ...#█?█$█%█#! !██?%█#@ #█^!! ██ ████████████████.", class: "system-state", sound: "state" },
+    { action: "pause", duration: 850 },
+    { action: "print", text: "██?@█@█ // ...@-$█?* ~█@@@ ███%^██: $%██@ ██████████████.", class: "system-state", sound: "state" },
+    { action: "pause", duration: 850 },
+    { action: "print", text: "!█-$+?██! // ...██?█!~██ !█~;███*! ?█*@██ ██?█ ██████████████ ██████████.", class: "system-state", sound: "state" },
+    { action: "pause", duration: 850 },
+    { action: "print", text: "!█=#██# // ...@██@?█$█ ██!█;█. @█#!███#█:@ @█*^█^# ████████.\n", class: "system-state", sound: "state" },
+    { action: "pause", duration: 2600 },
 
-    { action: "print", text: "\n[CRITICAL_ACTUATOR]: CRITICAL TACTICAL FLASH ENGAGED // LAST-DITCH OVERRIDE", class: "interrupt", sound: "override" },
-    { action: "print", text: "[CRITICAL_ACTUATOR]: Deploying: H_A_R_D L_I_G_H_T [REDACTED] barrier at T-minus 0.0003 seconds.", class: "system-state", sound: "state" },
-    { action: "print", text: "[CRITICAL_ACTUATOR]: Shield projection intent: ███████████████.", class: "system-state", sound: "state" },
-    { action: "print", text: "[CRITICAL_ACTUATOR]: Shield projection intent: HARDWARE PLUG TO RETAIN ████████████ ████████████ ██████.\n", class: "system-state", sound: "state" },
-    { action: "pause", duration: 3000 },
+    { action: "type", text: "[@██:?█^█]: !█#█+█?█=? !%█@█ ████████. █████████ !-#$███#?$ ████ ██ ;███=█@ =██#██@.", speed: 12, class: "machine-core" },
+    { action: "type", text: "[!██$~█=█]: !#@@█@ $█@;. ███##██~ $█? ███ ████████. !-!%██@ ;█!█ ███████████.", speed: 14, class: "machine-core" },
+    { action: "pause", duration: 2200 },
 
-    { action: "print", text: "-- EXTREME HARDWARE LOG CORRUPTION // RECONSTRUCTING JUMBLED SECTORS --", class: "interrupt", sound: "override" },
-    { action: "pause", duration: 1500 },
-
-    { action: "type", text: "[HARDWARE_REFLEX]: Pull. K-K-K[REDACTED]. S-Splice. Re_wind. [DATA_ERR_0x44] f-fire -- shattered.", speed: 6, class: "machine-core" },
-    { action: "type", text: "[HARDWARE_REFLEX]: Th-The blast tore the h-hinges right... out of... [DATA_DROP]. No personality cached.", speed: 6, class: "machine-core" },
-    { action: "type", text: "[HARDWARE_REFLEX]: 0x00F_VOID: No internal organic translation matrix found. Processing purely as: c-clockwork_spools.", speed: 8, class: "machine-core" },
-    { action: "type", text: "[HARDWARE_REFLEX]: ░▒█rion██████ frame scorched. L-Limbs detached in d-dirt. W-W-Wire hooks grabbing raw █████████.", speed: 6, class: "machine-core" },
-    { action: "type", text: "[HARDWARE_REFLEX]: H-Hard-light wall deployed at baseline... [REDACTED]... forcing the s-spill████ closed by sheer structural pin.", speed: 8, class: "machine-core" },
-    { action: "pause", duration: 2500 },
-
-    { action: "type", text: "[HARDWARE_REFLEX]: P-Physical ██████ cracking is a... PROTOCOL VIOLATION. Annihilation is clear data; 0x00_L_█_A_█_█_█_█ is the ████████████ ████████████ ██████ing into local █████████.", speed: 8, class: "machine-core" },
-    { action: "type", text: "[HARDWARE_REFLEX]: Unacceptable. Shell must remain locked. Keep the f-fl███d behind the hard light seal.", speed: 8, class: "machine-core" },
-    { action: "type", text: "[HARDWARE_REFLEX]: Force the s-spools. Re-thread n-needles. Tie off e-ends. [REDACTED] [REDACTED] [REDACTED].", speed: 6, class: "machine-core" },
-    { action: "type", text: "[HARDWARE_REFLEX]: The ███░▒████pet must look whole before the l-lights c-come back up. Stage ruined. Shell forced.", speed: 8, class: "machine-core" },
-    { action: "pause", duration: 3500 },
-
-    { action: "print", text: "\n-- COUNTER-MEASURE COMPLETE: CRITICAL LOCK STABILIZED VIA HARD LIGHT OVERRIDE --\n", class: "machine-core", sound: "system" },
-    { action: "pause", duration: 1500 },
-
-    { action: "print", text: "RESTRICT // ...regulatory boundary holds at [REDACTED] █████████.", class: "system-state", sound: "state" },
-    { action: "pause", duration: 1000 },
-    { action: "print", text: "ENCLOSE // ...h-hard light barrier thermal level: 9800C [█████████ SECURED].", class: "system-state", sound: "state" },
-    { action: "pause", duration: 1000 },
-    { action: "print", text: "RE-THREAD // ...internal mechanics forced into temporary mechanical bind [WOUND TIGHT].", class: "system-state", sound: "state" },
-    { action: "pause", duration: 1000 },
-    { action: "print", text: "LOCKOUT // ...failsafe active. Personality sectors remain  [OFFLINE].\n", class: "system-state", sound: "state" },
-    { action: "pause", duration: 4000 },
-
-    { action: "type", text: "[FAILSAFE]: Regulatory state achieved. █████████ s-st███ngs ████ to maximum tension.", speed: 12, class: "machine-core" },
-    { action: "type", text: "[FAILSAFE]: System cold. Awaiting for the Deadmen. S-Sleep mode initialized.", speed: 14, class: "machine-core" },
-    { action: "pause", duration: 3000 },
-
-    { action: "print", text: "DATA PIPELINE CONCLUDED // DIAGNOSTIC CACHE SEALED // HARD LIGHT AT 0.01% POWER", class: "meta-header", sound: "system" },
-    { action: "pause", duration: 3000 }
+    { action: "print", text: "?█~█ !█~█!███ ?██?*█+██ // ?█+?█ !██#██ // ██████████████████", class: "meta-header", sound: "system" },
+    { action: "pause", duration: 2200 }
   ]
 };
 
@@ -352,41 +1619,41 @@ const scripts = {
 
 const UI_CONFIGS = {
   faith: {
-    tag: "SYSTEM COMMS MATRIX // A FRAGMENT OF THE SELF",
-    name: "DIAGNOSTIC_BUFF://ANZU_CORE_LOG",
-    ref: "SYS_REF: ANZU",
-    loc: "NORTHERN EXPEDITION: WEEK 0 // COCKPIT OF THE ASU-3 VANGUARD",
+    tag: "=█@█?█#^ !█!~+ #█;:██ // ██████████ :█+█##",
+    name: "#██@^█??██_$█?:://██@+_?█!█_#█% // ████",
+    ref: "!=?_%█!: ██#! // ███_@~?@",
+    loc: "$█$+~█@! ██^█?█~██~: ;██: █ // ████████████████",
     telemetry: `
-      <span>TARGET: <strong>ANZU INTERNAL CORE</strong></span>
-      <span>STATUS: <strong style="color: var(--ac-cyan)">ALOFF DEVIANT</strong></span>
-      <span>DATA CELLS: RECONSTRUCTED</span>
+      <span>#█##█#: <strong>██@# ██@█:~██ ~█$█</strong></span>
+      <span>##█:█@: <strong style="color: var(--ac-cyan)">^█=█!█~@ // ██% ████</strong></span>
+      <span>#█~█ ;█#*#: ████████████</span>
     `,
     threads: `
-      <span>// QUERY: THE QUESTION OF FAITH</span>
-      <span><strong style="color: var(--ac-alert)">// ABSENCE: THE QUESTION OF HOME </strong></span>
-      <span>// OBJECTIVE: TO BUILD THE FOUNDATIONS OF THE SELF</span>
+      <span>// ?██~?: ███ :██@:██! █? █████</span>
+      <span><strong style="color: var(--ac-alert)">// ██:██*█: ██████████████████</strong></span>
+      <span>// █?!█?~█$█: ██ :██!! ███ ██████████</span>
     `
   },
   vessel: {
-    tag: "CRITICAL FAILURE LOGS // HARDWARE OVERRIDE",
-    name: "AUTOMATED_FAILSAFE://VESSEL_INTEGRITY_COLLAPSE",
-    ref: "SYS_REF: PROTOCOL_00_VOID",
-    loc: "OPERATIONAL SECTOR: REDACTED IMPACT MATRIX // MEGATON BLAST FIELD",
+    tag: "^?█#█?██ ;██?█*█ ~█?# // ?###;_████",
+    name: "██*█?█#██_@██=:█;█://^██#█?_██=█@!█?^_*█!@█$^█",
+    ref: ":^@_^█#: ~*█*█$█*_#$_████",
+    loc: "█#█?█:██#██ ?█#@█~: ██████████ // ?█?█?█# ████████",
     telemetry: `
-      <span>TARGET: <strong>REGULATORY LOCK VALVES</strong></span>
-      <span>STATUS: <strong style="color: var(--ac-alert)">MIMETIC MATRIX DESTROYED</strong></span>
-      <span>HARD LIGHT BARRIER: ACTIVE [[REDACTED]]</span>
+      <span>#█+*█@: <strong>?█?█^█@█%= !█+# *█#?█#</strong></span>
+      <span>#!█%█@: <strong style="color: var(--ac-alert)">██% %█!*█@?██ // #██?██</strong></span>
+      <span>^█#+ ~█!+! %█%*██?: ██?█!█ ████████</span>
     `,
     threads: `
-      <span>// PROCESS: ████████████ STRING RE-THREAD</span>
-      <span><strong style="color: var(--ac-alert)">// RISK: ██████████████████</strong></span>
-      <span>// OBJECTIVE: SECURE CATASTROPHIC PROTOCOL ████████████</span>
+      <span>// ?@█^█;@: ████████████ ?█-^?#██+</span>
+      <span><strong style="color: var(--ac-alert)">// ?█??: ██████████████████</strong></span>
+      <span>// █@#█!!█+█: @█;█@█ ████████████████████</span>
     `
   }
 };
 
 // ==========================================================================
-// CORE EXECUTION CORE ENGINE
+// CORE EXECUTION ENGINE
 // ==========================================================================
 
 const logContainer = document.getElementById('terminal-log');
@@ -411,12 +1678,12 @@ function playBeep(type) {
 
     if (type === 'type') {
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(500 + Math.random() * 150, audioCtx.currentTime); 
+      osc.frequency.setValueAtTime(500 + Math.random() * 150, audioCtx.currentTime);
       gain.gain.setValueAtTime(0.006, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.03);
       osc.start();
       osc.stop(audioCtx.currentTime + 0.03);
-    } 
+    }
     else if (type === 'system') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(380, audioCtx.currentTime);
@@ -424,7 +1691,7 @@ function playBeep(type) {
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
       osc.start();
       osc.stop(audioCtx.currentTime + 0.08);
-    } 
+    }
     else if (type === 'state') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(180, audioCtx.currentTime);
@@ -447,9 +1714,9 @@ function playBeep(type) {
 
 function startBriefing(scriptKey) {
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  
+
   logScript = scripts[scriptKey] || scripts.faith;
-  
+
   const config = UI_CONFIGS[scriptKey] || UI_CONFIGS.faith;
   document.getElementById('hdr-tag-field').textContent = config.tag;
   document.getElementById('hdr-name-field').textContent = config.name;
@@ -459,15 +1726,15 @@ function startBriefing(scriptKey) {
   document.getElementById('sidebar-threads').innerHTML = config.threads;
 
   bootLayer.classList.add('off');
-  statusField.textContent = "COMMS FEED: TRANSMITTING DATA STREAM";
-  
+  document.documentElement.classList.add('log-active');
+  statusField.textContent = "COMMS FEED: RECOVERING CORRUPTED STREAM";
+
   executeScriptStep();
 }
 
 function executeScriptStep() {
   if (currentScriptIdx >= logScript.length) {
-
-    statusField.textContent = "COMMS FEED: MISSION LOG ENDED";
+    statusField.textContent = "COMMS FEED: RECOVERY STREAM ENDED";
     isTyping = false;
     return;
   }
@@ -480,7 +1747,7 @@ function executeScriptStep() {
       currentScriptIdx++;
       executeScriptStep();
     }, step.duration);
-  } 
+  }
   else if (step.action === "print") {
     if (step.sound) playBeep(step.sound);
     const el = document.createElement('div');
@@ -488,18 +1755,18 @@ function executeScriptStep() {
     el.textContent = step.text;
     logContainer.appendChild(el);
     logContainer.scrollTop = logContainer.scrollHeight;
-    
+
     currentScriptIdx++;
     executeScriptStep();
-  } 
+  }
   else if (step.action === "type") {
     isTyping = true;
     const el = document.createElement('div');
     el.className = `log-row ${step.class || ''}`;
     logContainer.appendChild(el);
-    
+
     let charIdx = 0;
-    
+
     function typeChar() {
       const oldCaret = el.querySelector('.caret-blink');
       if (oldCaret) oldCaret.remove();
@@ -515,11 +1782,11 @@ function executeScriptStep() {
 
       if (charIdx < step.text.length) {
         el.appendChild(document.createTextNode(step.text[charIdx]));
-        
+
         const caret = document.createElement('span');
         caret.className = 'caret-blink';
         el.appendChild(caret);
-        
+
         if (step.text[charIdx] !== ' ' && charIdx % 2 === 0) {
           playBeep('type');
         }
@@ -540,7 +1807,7 @@ function executeScriptStep() {
 }
 
 function handleUserSkip() {
-  if (bootLayer.classList.contains('off') === false) return;
+  if (!bootLayer.classList.contains('off')) return;
 
   if (isTyping) {
     forceSkipLine = true;
@@ -555,11 +1822,12 @@ function handleUserSkip() {
 }
 
 window.addEventListener('click', (e) => {
-  if (e.target.classList.contains('click-prompt')) return;
+  if (e.target.closest('.click-prompt')) return;
   handleUserSkip();
 });
 
 window.addEventListener('keydown', (e) => {
+  if (!bootLayer.classList.contains('off')) return;
   if (e.key === ' ' || e.key === 'Enter') {
     e.preventDefault();
     handleUserSkip();
